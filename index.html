@@ -500,50 +500,75 @@ const RULE={yah:[['Pro Zug bis zu drei Würfe mit fünf Würfeln','Nach jedem Wu
  tutto:[['1 zählt 100, 5 zählt 50','Drilling: Augenzahl mal 100, drei Einser 1000','Tutto: alle sechs Würfel haben gezählt','Stop: Zug vorbei, keine Punkte','Bonus: bei Tutto Kartenwert dazu'],
      ['Mal 2: bei Tutto Punkte des Zugs verdoppeln','Feuerwerk: würfeln bis zur Niete, Punkte zählen','Plus/Minus: bei Tutto +1000, Führender -1000','Straße: 1 bis 6 geschafft, 2000 Punkte','Kleeblatt: zweimal Tutto gewinnt das Spiel']],
  farb:[['Rundensieg: wer zuerst keine Karten mehr hat','Er bekommt die Punkte aller übrigen Karten','Zahlenkarten: aufgedruckter Wert','Aktionskarten: je 20 Punkte','Joker und +4: je 50 Punkte'],
-  ['Vorletzte Karte gelegt: UNO rufen!','Vergessen und erwischt: 2 Karten ziehen','Ende: wer zuerst 500 Punkte hat','Variante: Jeder zählt die eigenen Karten,','bei 500 gewinnt, wer am wenigsten hat']],
+  ['Vorletzte Karte gelegt: UNO rufen!','Vergessen und erwischt: 2 Karten ziehen','Ende: wer zuerst 500 Punkte hat','Variante: Jeder zählt die eigenen Restkarten','Dann gewinnt, wer bei 500 am wenigsten hat']],
  skip:[['Ziel: den eigenen Spielerstapel zuerst leeren','2 bis 4 Spieler: je 30 Karten im Stapel','5 oder 6 Spieler: je 20 Karten im Stapel','Ablegestapel: 1 bis 12 der Reihe nach','Skip-Bo-Karte: Joker für jede Zahl'],
   ['Zugbeginn: auf 5 Handkarten auffüllen','Zugende: 1 Karte auf einen Hilfsstapel','Rundensieg: 25 Punkte','Dazu 5 pro Karte in fremden Spielerstapeln','Ende: wer zuerst 500 Punkte hat']]};
 /* Spielezettel: eine Zeichnung in mm, für Vorschau und PDF */
+/* Zeichenbefehle: L Linie, R Fläche (r = runde Ecken), T Text, F Zierschrift, I Bild aus SVG */
+const INK='#1d2b2e',SOFT='#5c6a68',HAIR='#cfc8b8',LOOK={tutto:['#14706f','#dff1ef'],farb:['#c23a27','#fde6df'],skip:['#a8540a','#ffebd2'],yah:['#6a3fa0','#ede4f8']};
+const mctx=document.createElement('canvas').getContext('2d'),FF='Fredoka,"Arial Rounded MT Bold",sans-serif';
+const fit=(t,z,mw,b=600)=>{mctx.font=b+' 100px '+FF;const w=mctx.measureText(t).width/100;return mw&&w*z>mw?mw/w:z};
+function pen(z,W,H){
+  const o=[],[D,P]=LOOK[z.p.i]||LOOK.tutto,M=12;
+  const k={o,D,P,M,L:(x1,y1,x2,y2,w=.2,c=HAIR)=>o.push(['L',x1,y1,x2,y2,w,c]),R:(x,y,w,h,f,r=0,st='',sw=.3)=>o.push(['R',x,y,w,h,f,r,st,sw]),
+   T:(x,y,t,sz,al='left',b=0,c=INK)=>o.push(['T',x,y,t,sz,al,b,c]),F:(x,y,t,sz,al='left',c=INK,mw=0)=>o.push(['F',x,y,t,fit(t,sz,mw),al,c]),I:(x,y,w,h,vw,vh,g)=>o.push(['I',x,y,w,h,vw,vh,g])};
+  const a=ART[z.p.i],ziel=z.p.mode!=='y';
+  k.R(M,10,W-2*M,22,P,5);k.R(M+3,12.500,17,17,a[0],4);k.I(M+4.500,14,14,14,40,40,a[1]);k.F(M+25,25.500,z.p.n,11.500,'left',D);
+  const box=(x,w,t)=>{k.R(x,13.500,w,15,'#ffffff',2.500);k.T(x+2.500,17.300,t,7.500,'left',1,D)};
+  box(W-M-3-(ziel?28:0)-44,42,'Datum');if(ziel)box(W-M-29,26,'Ziel');
+  k.names=(x0,cw,y,h)=>{for(let i=0;i<z.n;i++){const p=z.names[i],x=x0+i*cw,m=Math.min(7,h-2.500);
+    if(p&&fit(p.n,4.700,cw-m-4)<3.300){k.R(x+1.500,y+1.300,cw-3,1.400,COL[p.c],.7);k.F(x+cw/2,y+h/2+2,p.n,4.700,'center',INK,cw-2.500);continue}
+    k.I(x+1.500,y+(h-m)/2,m,m,24,24,mee(p?COL[p.c]:'#ffffff',p?'':D));if(p)k.F(x+(cw+m+1)/2,y+h/2+1.600,p.n,4.700,'center',INK,cw-m-4)}};
+  k.rules=y=>{const hw=(W-2*M)/2;k.R(M,y,W-2*M,33.500,P,4);k.F(M+5,y+7.300,'Kurz gemerkt',5,'left',D);
+    RULE[z.p.i].forEach((q,c)=>q.forEach((t,i)=>{const x=M+5+c*hw,ly=y+12.600+i*4.500;k.R(x,ly-1.900,1.600,1.600,D,.8);k.T(x+3.400,ly,t,9)}))};
+  return k;
+}
 function paperY(z){
-  const o=[],wide=z.n>6,W=wide?297:210,H=wide?210:297,M=12,lw=wide?62:56,cw=(W-2*M-lw)/z.n,top=27,K='#1d2b2e',G='#9aa5a3';
-  const L=(...a)=>o.push(['L',...a]),T=(x,y,t,s,al='left',b=0,c=K,mw=0)=>o.push(['T',x,y,t,s,al,b,c,mw]),R=(...a)=>o.push(['R',...a]);
-  const rows=[['','',0],['Einser','nur Einser zählen'],['Zweier','nur Zweier zählen'],['Dreier','nur Dreier zählen'],['Vierer','nur Vierer zählen'],['Fünfer','nur Fünfer zählen'],['Sechser','nur Sechser zählen'],['Summe oben','',1],['Bonus','ab 63 Punkten: 35',1],['Dreierpasch','alle Augen'],['Viererpasch','alle Augen'],['Full House','25'],['Kleine Straße','30'],['Große Straße','40'],['Yahtzee','50'],['Chance','alle Augen'],['Extra-Yahtzee','je 100',1],['Summe unten','',1],['Gesamt','',2]];
-  const end=H-M-(z.rules?36:0),h=Math.min(12,(end-top)/rows.length),yE=top+rows.length*h;
-  T(M,20,'Yahtzee',26,'left',1);T(W-M-52,19,'Datum',10);L(W-M-40,20,W-M,20,.3,K);
-  rows.forEach(([a,b,k],i)=>{const y=top+i*h;if(k)R(M,y,W-2*M,h,k>1?'#ffe3a0':'#f1eee6');T(M+2,y+h*.66,a,k?10.500:10,'left',k?1:0);if(b)T(M+lw-2-b.length*1.480,y+h*.66,b,7.500,'left',0,'#5c6a68')});
-  z.names.forEach((p,i)=>{const x=M+lw+i*cw;T(x+cw/2,top+h*.62,p.n,11,'center',1,K,cw-3);R(x,top+h-1.600,cw,1.600,COL[p.c])});
-  for(let i=0;i<=rows.length;i++)L(M,top+i*h,W-M,top+i*h,[0,1,7,9,16,18,19].includes(i)?.5:.15,[0,1,7,9,16,18,19].includes(i)?K:G);
-  L(M,top,M,yE,.5,K);for(let i=0;i<=z.n;i++)L(M+lw+i*cw,top,M+lw+i*cw,yE,i===0||i===z.n?.5:.3,K);
-  if(z.rules){const y=yE+8,hw=(W-2*M)/2;T(M,y,'Kurz gemerkt',11,'left',1);RULE.yah.forEach((a,c)=>a.forEach((t,i)=>T(M+c*hw,y+6+i*4.800,t,9)))}
+  const wide=z.n>6,W=wide?297:210,H=wide?210:297,k=pen(z,W,H),{o,D,P,M,L,R,T,F,I}=k,lw=wide?74:z.n>4?62:70,cw=(W-2*M-lw)/z.n,top=36;
+  const dice=a=>a.map((n,i)=>`<g transform="translate(${i*40} 0)">${die(n).replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`).join('');
+  const rows=[['',0],['Einser',0,[1]],['Zweier',0,[2]],['Dreier',0,[3]],['Vierer',0,[4]],['Fünfer',0,[5]],['Sechser',0,[6]],['Summe oben',1,'','max. 105'],['Bonus',1,'','ab 63: 35'],['Dreierpasch',0,[4,4,4],'alle Augen'],['Viererpasch',0,[5,5,5,5],'alle Augen'],['Full House',0,[3,3,3,6,6],'25'],['Kleine Straße',0,[1,2,3,4],'30'],['Große Straße',0,[2,3,4,5,6],'40'],['Yahtzee',0,[6,6,6,6,6],'50'],['Chance',0,'','alle Augen'],['Extra-Yahtzee',1,'','je 100'],['Summe unten',1],['Gesamt',2]];
+  const h=Math.min(11.800,(H-M-(z.rules?37:0)-top)/rows.length),yE=top+rows.length*h,n=rows.length;
+  R(M,top,W-2*M,yE-top,'#ffffff',4);R(M,top,W-2*M,h,P,4);R(M,top+h/2,W-2*M,h/2,P);
+  rows.forEach(([a,kd,d,b],i)=>{if(!i)return;const y=top+i*h,mid=y+h/2;
+    if(kd===1)R(M,y,W-2*M,h,P);else if(kd===2){R(M,y,W-2*M,h,'#ffd98a',4);R(M,y,W-2*M,h/2,'#ffd98a')}else if(i%2===0)R(M,y,W-2*M,h,'#faf7f0');
+    const s=Math.min(5.800,h-2),six=i<7;
+    if(six){I(M+3,mid-s/2,s,s,40,40,dice(d));F(M+5+s,mid+1.600,a,4.600);if(z.n<5||wide)T(M+lw-2.500,mid+1,'nur '+a,7.500,'right',0,SOFT)}
+    else{F(M+3,mid+1.600,a,kd===2?5.400:4.600,'left',kd?D:INK);const q=Math.min(3.400,h-3);if(d&&(z.n<5||wide))I(M+lw-17-d.length*q,mid-q/2,d.length*q,q,d.length*40,40,dice(d));if(b)T(M+lw-2.500,mid+1,b,7.500,'right',0,SOFT)}});
+  for(let i=2;i<n;i++)L(M,top+i*h,W-M,top+i*h,.15);
+  for(let i=1;i<z.n;i++)L(M+lw+i*cw,top,M+lw+i*cw,yE,.25,D);
+  [1,7,9,16,n-1].forEach(i=>L(M,top+i*h,W-M,top+i*h,.45,D));L(M+lw,top,M+lw,yE,.45,D);
+  k.names(M+lw,cw,top,h);R(M,top,W-2*M,yE-top,'',4,D,.6);
+  if(z.rules)k.rules(yE+4);
   return {W,H,o};
 }
 function paper(z){
   if(z.p.mode==='y')return paperY(z);
-  const o=[],wide=z.n>6,W=wide?297:210,H=wide?210:297,M=12,nr=10,cw=(W-2*M-nr)/z.n,h=8.5,top=33;
-  const L=(...a)=>o.push(['L',...a]),T=(x,y,t,s,al='left',b=0,c='#1d2b2e',mw=0)=>o.push(['T',x,y,t,s,al,b,c,mw]),R=(...a)=>o.push(['R',...a]);
-  T(M,22,z.p.n,30,'left',1);T(W-M-92,21,'Datum',10);L(W-M-80,22,W-M-44,22,.3,'#1d2b2e');T(W-M-38,21,'Ziel',10);L(W-M-29,22,W-M,22,.3,'#1d2b2e');
-  const n=Math.floor((H-M-(z.rules?37:0)-11-(top+17))/h),y0=top+17,yE=y0+n*h;
-  for(let i=0;i<z.n;i++){const x=M+nr+i*cw,p=z.names[i];
-    if(p){T(x+cw/2,top+7.500,p.n,12,'center',1,'#1d2b2e',cw-3);R(x,top+10,cw,1.800,COL[p.c])}
-    T(x+cw*.22,y0-1.300,z.p.mode==='t'?'Zug':'Runde',7.500,'center',0,'#5c6a68');T(x+cw*.72,y0-1.300,'Summe',7.500,'center',0,'#5c6a68');
-    L(x+cw*.44,y0-4,x+cw*.44,yE,.15,'#9aa5a3')}
-  for(let k=0;k<n;k++)T(M+nr/2,y0+k*h+5.700,String(k+1),9,'center',0,'#5c6a68');
-  for(let k=1;k<n;k++)L(M,y0+k*h,W-M,y0+k*h,.15,'#9aa5a3');
-  L(M,top+11.800,W-M,top+11.800,.3,'#1d2b2e');L(M,y0,W-M,y0,.5,'#1d2b2e');L(M,yE,W-M,yE,.5,'#1d2b2e');
-  T(M+nr/2,yE+7,'Ende',8.500,'center',1);
-  const b=yE+11;L(M,top,W-M,top,.5,'#1d2b2e');L(M,b,W-M,b,.5,'#1d2b2e');L(M,top,M,b,.5,'#1d2b2e');
-  for(let i=0;i<=z.n;i++)L(M+nr+i*cw,top,M+nr+i*cw,b,i===z.n?.5:.3,'#1d2b2e');
-  if(z.rules){const y=b+8,hw=(W-2*M)/2;T(M,y,'Kurz gemerkt',11,'left',1);
-    RULE[z.p.i]
-    .forEach((a,c)=>a.forEach((t,i)=>T(M+c*hw,y+6+i*4.800,t,9)))}
+  const wide=z.n>6,W=wide?297:210,H=wide?210:297,k=pen(z,W,H),{o,D,P,M,L,R,T,F,I}=k,nr=12,cw=(W-2*M-nr)/z.n,top=36,hh=12,sh=5,eh=12,h=8.500,y0=top+hh+sh;
+  const n=Math.floor((H-M-(z.rules?37:0)-eh-y0)/h),yE=y0+n*h,b=yE+eh;
+  R(M,top,W-2*M,b-top,'#ffffff',4);R(M,top,W-2*M,hh+sh,P,4);R(M,top+hh,W-2*M,sh,P);
+  for(let r=0;r<n;r++){const y=y0+r*h;if(r%2)R(M,y,W-2*M,h,'#faf7f0');T(M+nr/2,y+h/2+1.100,String(r+1),9,'center',1,D)}
+  R(M,yE,W-2*M,eh,'#ffd98a',4);R(M,yE,W-2*M,eh/2,'#ffd98a');I(M+2,yE+2,8,8,80,80,cup);
+  for(let r=1;r<n;r++)L(M,y0+r*h,W-M,y0+r*h,.15);
+  for(let i=0;i<z.n;i++){const x=M+nr+i*cw,m=x+cw*.44;T(x+cw*.22,y0-1.500,z.p.mode==='t'?'Zug':'Runde',7.500,'center',0,D);T(x+cw*.72,y0-1.500,'Summe',7.500,'center',0,D);L(m,top+hh,m,yE,.15);L(x,top,x,b,i?.25:.45,D)}
+  [y0,yE].forEach(y=>L(M,y,W-M,y,.45,D));k.names(M+nr,cw,top,hh);R(M,top,W-2*M,b-top,'',4,D,.6);
+  if(z.rules)k.rules(b+4);
   return {W,H,o};
 }
-const svgPaper=d=>`<svg class="paper" viewBox="0 0 ${d.W} ${d.H}" role="img" aria-label="Vorschau des Spielezettels">${d.o.map(a=>a[0]==='L'?`<path d="M${a[1]} ${a[2]}L${a[3]} ${a[4]}" stroke="${a[6]}" stroke-width="${a[5]}"/>`:a[0]==='R'?`<rect x="${a[1]}" y="${a[2]}" width="${a[3]}" height="${a[4]}" fill="${a[5]}"/>`:`<text x="${a[1]}" y="${a[2]}" font-family="Helvetica,Arial,sans-serif" font-size="${a[4]*.3528}" font-weight="${a[6]?700:400}" text-anchor="${a[5]==='center'?'middle':'start'}" fill="${a[7]}"${a[8]&&a[3].length*a[4]*.21>a[8]?` textLength="${a[8]}" lengthAdjust="spacingAndGlyphs"`:''}>${esc(a[3])}</text>`).join('')}</svg>`;
-function pdfPaper(d){
-  const p=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:d.W>d.H?'landscape':'portrait'});
-  d.o.forEach(a=>{if(a[0]==='L'){p.setDrawColor(a[6]);p.setLineWidth(a[5]);p.line(a[1],a[2],a[3],a[4])}
-    else if(a[0]==='R'){p.setFillColor(a[5]);p.rect(a[1],a[2],a[3],a[4],'F')}
-    else{p.setFont('helvetica',a[6]?'bold':'normal');let z=a[4];p.setFontSize(z);while(a[8]&&z>6&&p.getTextWidth(a[3])>a[8])p.setFontSize(--z);p.setTextColor(a[7]);p.text(a[3],a[1],a[2],{align:a[5]})}});
+const AN={left:'start',center:'middle',right:'end'};
+const svgPaper=d=>`<svg class="paper" viewBox="0 0 ${d.W} ${d.H}" role="img" aria-label="Vorschau des Spielezettels">${d.o.map(a=>a[0]==='L'?`<path d="M${a[1]} ${a[2]}L${a[3]} ${a[4]}" stroke="${a[6]}" stroke-width="${a[5]}"/>`:a[0]==='R'?`<rect x="${a[1]}" y="${a[2]}" width="${a[3]}" height="${a[4]}" rx="${a[6]}" fill="${a[5]||'none'}"${a[7]?` stroke="${a[7]}" stroke-width="${a[8]}"`:''}/>`:a[0]==='I'?`<svg x="${a[1]}" y="${a[2]}" width="${a[3]}" height="${a[4]}" viewBox="0 0 ${a[5]} ${a[6]}">${a[7]}</svg>`:a[0]==='F'?`<text x="${a[1]}" y="${a[2]}" font-family='${FF}' font-size="${a[4]}" font-weight="600" text-anchor="${AN[a[5]]}" fill="${a[6]}">${esc(a[3])}</text>`:`<text x="${a[1]}" y="${a[2]}" font-family="Helvetica,Arial,sans-serif" font-size="${a[4]*.3528}" font-weight="${a[6]?700:400}" text-anchor="${AN[a[5]]}" fill="${a[7]}">${esc(a[3])}</text>`).join('')}</svg>`;
+/* Zierschrift und Bilder kommen mit 24 Punkten pro mm (rund 600 dpi) ins PDF */
+async function pdfPaper(d){
+  const p=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:d.W>d.H?'landscape':'portrait',compress:true}),Q=24,pics={};
+  const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*Q);c.height=Math.ceil(h*Q);return c};
+  for(const a of d.o){
+    if(a[0]==='L'){p.setDrawColor(a[6]);p.setLineWidth(a[5]);p.line(a[1],a[2],a[3],a[4])}
+    else if(a[0]==='R'){if(a[5])p.setFillColor(a[5]);if(a[7]){p.setDrawColor(a[7]);p.setLineWidth(a[8])}const st=a[5]?(a[7]?'FD':'F'):'S';a[6]?p.roundedRect(a[1],a[2],a[3],a[4],a[6],a[6],st):p.rect(a[1],a[2],a[3],a[4],st)}
+    else if(a[0]==='T'){p.setFont('helvetica',a[6]?'bold':'normal');p.setFontSize(a[4]);p.setTextColor(a[7]);p.text(a[3],a[1],a[2],{align:a[5]})}
+    else if(a[0]==='F'){mctx.font='600 100px '+FF;const w=mctx.measureText(a[3]).width/100*a[4]+1,h=a[4]*1.500,c=cv(w,h),x=c.getContext('2d');x.scale(Q,Q);x.font=`600 ${a[4]}px ${FF}`;x.fillStyle=a[6];x.fillText(a[3],.5,a[4]*1.100);
+      p.addImage(c.toDataURL('image/png'),'PNG',a[1]-(a[5]==='center'?w/2:a[5]==='right'?w-.5:.5),a[2]-a[4]*1.100,w,h,undefined,'FAST')}
+    else{const key=a.slice(3).join('|');if(!pics[key]){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${a[3]*Q}" height="${a[4]*Q}" viewBox="0 0 ${a[5]} ${a[6]}">${a[7]}</svg>`);await im.decode();const c=cv(a[3],a[4]);c.getContext('2d').drawImage(im,0,0,c.width,c.height);pics[key]=[c.toDataURL('image/png'),'b'+Object.keys(pics).length]}
+      p.addImage(pics[key][0],'PNG',a[1],a[2],a[3],a[4],pics[key][1],'FAST')}
+  }
   return p;
 }
 function zettel(){
@@ -692,7 +717,8 @@ const act={
   zname:v=>{const i=zet.names.indexOf(v);if(i>=0)zet.names.splice(i,1);else{if(zet.names.length>=10)return;zet.names.push(v);zet.n=Math.max(zet.n,zet.names.length)}render()},
   pdf:async()=>{const say=t=>{const e=$('err');if(e)e.textContent=t};
     try{await lib()}catch(e){return say('Das PDF braucht kurz Internet. Bitte nochmal versuchen.')}
-    const f=(PRE[zet.g]||PRE[0]).n+'-Spielezettel.pdf',p=pdfPaper(sheetData());
+    try{await document.fonts.load('600 20px Fredoka')}catch(e){}
+    const f=(PRE[zet.g]||PRE[0]).n+'-Spielezettel.pdf',p=await pdfPaper(sheetData());
     try{if(dl)await dl.save({filename:f,data:p.output('blob')});else if(window.top===window)p.save(f);else return say('Speichern geht in dieser Ansicht nicht. Öffne die Tafel im Browser und versuch es dort.');say('PDF gespeichert. Öffne es und wähle Drucken.')}
     catch(e){say(e?.code==='declined'?'Nicht gespeichert.':e?.code==='rate_limited'?'Kurz warten und nochmal versuchen.':'In dieser Ansicht klappt das Speichern nicht. Öffne die Tafel im Browser und versuch es dort.')}},
   start:()=>{const R=roster(),p=draft.players.map((x,i)=>R.find(q=>q.n.toLowerCase()===x.trim().toLowerCase())?.n||x.trim()||'Spieler '+(i+1)),t=String(draft.target).trim();
