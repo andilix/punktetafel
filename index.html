@@ -306,10 +306,10 @@ function clean(id,o){
   return g;
 }
 function restore(txt){
-  const d=JSON.parse(txt);if(d?.app!=='punktetafel'||!d.games)throw 0;let n=0;
+  const d=JSON.parse(txt);if(d?.app!=='punktetafel'||!d.games)throw 0;let n=0,q=0;
   for(const [id,o] of Object.entries(d.games)){const g=clean(id,o);if(!g)continue;const h=games[id],gone=h&&h.deleted&&!h.pl&&!h.ev&&!g.deleted;
-    if(!h||gone||h.updated<g.updated){if(!g.deleted)n++;save({...g,updated:Math.max(g.updated,h?.updated||0)})}}
-  return n;
+    if(!h||gone||h.updated<g.updated){if(!g.deleted)n++;if(g.pl&&!g.pl.x)q++;save({...g,updated:Math.max(g.updated,h?.updated||0)})}}
+  return [n,q];
 }
 /* Zuguhr */
 let ck=null,au=null;
@@ -577,9 +577,9 @@ const act={
   pre:v=>{Object.assign(draft,setup(+v));render()},
   mode:v=>{draft.mode=v;render()},low:v=>{draft.low=!!v;render()},
   add:()=>{draft.players.push('');render();$('f-p'+(draft.players.length-1)).focus()},
-  rm:v=>{draft.players.splice(v,1);draft.team?.splice(v,1);draft.cols.splice(v,1);pal=-1;render()},
+  rm:v=>{draft.auto={};draft.players.splice(v,1);draft.team?.splice(v,1);draft.cols.splice(v,1);pal=-1;render()},
   known:v=>{let i=draft.players.findIndex(p=>!p.trim());if(i<0&&draft.players.length<12)i=draft.players.push('')-1;if(i<0)return;draft.players[i]=v;fix(draft);const c=colOf(v);if(c!=null&&!draft.cols.some((x,j)=>x===c&&j!==i))draft.cols[i]=c;render()},
-  up:v=>{v=+v;for(const a of[draft.players,draft.cols,draft.team])[a[v-1],a[v]]=[a[v],a[v-1]];pal=-1;draft.drawn=false;render()},
+  up:v=>{draft.auto={};v=+v;for(const a of[draft.players,draft.cols,draft.team])[a[v-1],a[v]]=[a[v],a[v-1]];pal=-1;draft.drawn=false;render()},
   pal:v=>{pal=pal===+v?-1:+v;render()},
   pick:v=>{v=+v;if(view==='players'){const p=roster()[pal];if(p)setPl(p.n,v)}else{const j=draft.cols.indexOf(v);if(j>=0)draft.cols[j]=draft.cols[pal];draft.cols[pal]=v}pal=-1;render()},
   forget:v=>{const p=roster().find(x=>x.n===v);if(p)setPl(p.n,p.c,true);pal=-1;render()},
@@ -621,14 +621,23 @@ const act={
   reopen:()=>{const g=games[cur];if(g.won!=null){g.won=null;g.rounds.pop()}g.done=false;g.on=!!hit(g);save(g);render()},
   again:()=>{const g=games[cur],c=g.players.map((_,i)=>g.cols?.[i]??i%12),t=a=>[...a.slice(1),a[0]];start({...g,players:t(g.players),cols:t(c),...(g.teams?{teams:t(g.teams)}:{})})},
   fin:v=>{draft.fin=!!v;render()},help:()=>{ret=view==='game'?'game':'home';hTab=ret==='game'?PRE.find(p=>p.n===games[cur].name)?.h||'':hTab;go('help')},hback:()=>go(ret),ht:v=>{hTab=v;render()},
-  draw:()=>{const n=draft.players.length,k=Math.random()*n|0,t=a=>[...a.slice(k),...a.slice(0,k)];draft.players=t(draft.players);draft.cols=t(draft.cols);if(draft.team)draft.team=t(draft.team);draft.drawn=true;pal=-1;render()},
+  draw:()=>{draft.auto={};const n=draft.players.length,k=Math.random()*n|0,t=a=>[...a.slice(k),...a.slice(0,k)];draft.players=t(draft.players);draft.cols=t(draft.cols);if(draft.team)draft.team=t(draft.team);draft.drawn=true;pal=-1;render()},
   del:()=>{ask=true;sheet()},delyes:()=>{games[cur].deleted=true;save(games[cur]);close();go('home')},
   close
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act[b.dataset.a](b.dataset.v)});
 document.addEventListener('input',e=>{const d=e.target.dataset;if(d.f)draft[d.f]=e.target.value;else if(d.p){draft.players[d.p]=e.target.value;draft.drawn=false;document.querySelector('.drawn')?.remove();const c=colOf(e.target.value);if(c!=null&&!draft.cols.some((x,j)=>x===c&&j!=d.p)){draft.cols[d.p]=c;$('fig'+d.p).innerHTML=mee(COL[c],'')}}});
 document.addEventListener('change',async e=>{if(e.target.id!=='f-file')return;const f=e.target.files[0];if(!f)return;let m;
-  try{const n=restore(await f.text());m=n?(n===1?'1 Spiel':n+' Spiele')+' eingelesen.':'Alles schon da, es fehlte kein Spiel.'}catch(x){m='Das ist keine Sicherung der Punktetafel.'}render();$('err').textContent=m});
+  try{const [n,q]=restore(await f.text());m=n||q?join([n?(n===1?'1 Spiel':n+' Spiele'):'',q?q+' Spieler':''].filter(Boolean))+' eingelesen.':'Alles schon da, es fehlte nichts.'}catch(x){m='Das ist keine Sicherung der Punktetafel.'}render();$('err').textContent=m});
+/* Namen sofort merken, auch ohne Spielstart. Wird ein eben getippter Name noch geändert, verschwindet die alte Schreibweise. */
+const keep=e=>{const n=e.value.trim();
+  if(e.id==='f-new'){if(n)setPl(n,colOf(n)??free(roster().map(p=>p.c)));return}
+  const i=e.dataset.p;if(i===undefined||!draft)return;const A=draft.auto??={},o=A[i];
+  if(o&&o.toLowerCase()!==n.toLowerCase()){const p=roster().find(x=>x.n===o);if(p&&!draft.players.some(x=>x.trim().toLowerCase()===o.toLowerCase()))setPl(p.n,p.c,true);delete A[i]}
+  if(!n||/^spieler \d+$/i.test(n)||roster().some(x=>x.n.toLowerCase()===n.toLowerCase()))return;
+  setPl(n,draft.cols[i]);A[i]=n};
+document.addEventListener('change',e=>{if(e.target.matches('#f-new,[data-p]'))keep(e.target)});
+document.addEventListener('visibilitychange',()=>{const e=document.activeElement;if(document.hidden&&e?.matches('#f-new,[data-p]'))keep(e)});
 document.addEventListener('submit',e=>{e.preventDefault();const n=$('f-new').value.trim();if(!n)return;setPl(n,colOf(n)??free(roster().map(p=>p.c)));render();$('f-new').focus()});
 document.addEventListener('keydown',e=>{if(!ent)return;const k=e.key==='Backspace'?'del':e.key==='-'?'±':/^\d$/.test(e.key)?e.key:'';if(k){e.preventDefault();act.key(k)}});
 const hot=window.claude?.hot;
