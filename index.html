@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Punktetafel</title>
-<meta name="description" content="Punktezähler für Tutto, UNO und Skip-Bo, bunt gestaltet mit Spielfiguren, Karten und Würfeln auf petrolfarbenem Grund. Man trägt Züge oder Runden ein, merkt sich Spieler mit eigenen Farben, sieht Statistiken je Spiel und gesamt und speichert leere Spielezettel als PDF zum Ausdrucken. Auch: Spielstand, Scoreboard, score keeper.">
+<meta name="description" content="Punktezähler für Skip-Bo, Tutto, UNO und Yahtzee, bunt gestaltet mit Spielfiguren, Karten und Würfeln auf petrolfarbenem Grund. Man trägt Züge oder Runden ein, merkt sich Spieler mit eigenen Farben, sieht Statistiken je Spiel und gesamt und speichert leere Spielezettel als PDF zum Ausdrucken. Auch: Spielstand, Scoreboard, score keeper.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d4650"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
@@ -31,7 +31,7 @@ label,.lab{display:block;margin:0 0 8px;font:600 18px var(--hand)}
 .top{display:flex;gap:12px;align-items:center;margin-bottom:8px}.top h1{flex:1;font-size:32px}
 .back{width:44px;padding:0;display:grid;place-items:center;flex:none}
 svg{display:block}.back svg{width:22px}
-.foot{position:fixed;inset:auto 0 0;padding:28px 16px 18px;background:linear-gradient(#0d465000,var(--bg) 40%);pointer-events:none}
+.foot{position:fixed;z-index:5;inset:auto 0 0;padding:28px 16px 18px;background:linear-gradient(#0d465000,var(--bg) 40%);pointer-events:none}
 .foot>div{max-width:648px;margin:auto;display:flex}.foot button{pointer-events:auto}.foot .main{flex:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
@@ -47,7 +47,7 @@ svg{display:block}.back svg{width:22px}
 .stat span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}
 .stat em{font:600 16px/28px var(--hand);background:#eadbbd;border-radius:50%;text-align:center}.stat:nth-child(1) em{background:var(--sun)}
 .stat div{background:#eadbbd;border-radius:9px;height:16px;overflow:hidden}.stat i{display:block;height:100%;background:var(--red);border-radius:9px}
-.pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.pre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.pre.p2{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:600px){.pre.p2{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pre button{display:grid;justify-items:center;gap:7px;padding:12px 4px 10px;border-radius:18px;font:600 15px/1.15 var(--hand)}
 .pls{display:grid;gap:12px;margin:14px 0}.pls.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pl{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:12px 16px 12px 12px;border-radius:20px;color:var(--t);background:var(--c);box-shadow:0 6px 0 #0004,inset 0 2px 0 #ffffff40;overflow:hidden}
@@ -90,6 +90,10 @@ ol{margin:0;padding-left:1.400em}li{margin:0 0 9px;padding-left:4px}li::marker{f
 .eve{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#14263f;color:#fff;border-radius:22px;padding:14px 16px;margin:0 0 18px;box-shadow:0 6px 0 #0003;font-weight:600}.eve svg{width:58px;flex:none}.eve b{display:block;font:600 21px/1.15 var(--hand)}
 .rk{display:grid;grid-template-columns:34px 34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.rk:first-of-type{border:0}.rk em{font:600 18px/34px var(--hand);background:#eadbbd;border-radius:50%;text-align:center}.rk em.g{background:var(--sun)}.rk svg{width:32px}.rk span{font:600 19px/1.2 var(--hand);overflow-wrap:anywhere}.rk span small{display:block;font:600 14px Nunito,sans-serif}.rk b{font:700 32px/1 var(--hand)}
 input[type=file]{padding:10px}
+.yt td{padding:3px 4px}.yt td:first-child{font-size:16px;padding:10px 8px 10px 0;position:sticky;left:0;background:var(--card);z-index:1}.yt .s td{background:#f3e6cb;font-weight:700}.yt .s td:first-child{padding-left:8px;background:#f3e6cb}.yt .cb{min-width:52px}.yt .nx{background:var(--sun)!important}.yt tr+tr td{border-top:1px solid var(--line)}
+.dk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 12px}.dk button{padding:5px;background:#f3e6cb;min-height:52px;display:grid;place-items:center}.dk svg{width:100%;max-width:44px}
+.ds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 0;background:#0d7c8c;border-radius:16px;padding:8px 12px}.ds button{background:none;box-shadow:none;padding:2px;min-height:50px;display:grid;place-items:center}.ds svg{width:46px}.ds i{width:42px;height:42px;border:2px dashed #ffffff80;border-radius:10px}
+.yc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;grid-auto-flow:column;grid-template-rows:repeat(7,auto)}.yc button:nth-child(n+7){grid-column:2}dialog .split{margin-top:10px}.yc button{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 12px;background:#f3e6cb;font-weight:700;text-align:left}.yc b{font:600 21px var(--hand)}.yc .g{background:#bfe6c9}.yc .cur{outline:3px solid #0d7c8c}.yc button[disabled]{opacity:.35;box-shadow:none}
 .qr{display:block;width:min(240px,100%);margin:14px auto;background:#fff;border-radius:14px;padding:12px}.qr svg{width:100%;height:auto}
 .paper{background:#fff;border-radius:6px;box-shadow:0 8px 0 #0003;width:100%;max-width:420px;margin:16px auto;height:auto}
 .win{position:relative;overflow:hidden;background:var(--sun);color:#3a2500;border-radius:24px;padding:18px;margin:14px 0;text-align:center;box-shadow:0 6px 0 #c98a0c}
@@ -105,6 +109,7 @@ input[type=file]{padding:10px}
  .gv .pl>svg{width:clamp(40px,5vw,64px)}.gv .pl .n{font-size:clamp(24px,2.800vw,38px)}.gv .pl .n small{font-size:17px}
  .gv .pl .t{font-size:clamp(64px,calc(20vw/var(--k) + 4vh),170px)}.gv .bar{width:100%;height:12px;border-radius:6px}
  .gv.r2 .pl{grid-template-columns:auto auto;justify-content:center;gap:4px 12px}.gv.r2 .pl>svg{width:44px}.gv.r2 .pl .n{text-align:left;font-size:26px}.gv.r2 .pl .t{grid-column:1/-1;font-size:clamp(48px,calc(13vw/var(--k) + 4vh),110px)}
+ .gv.y .pl{min-height:150px}.gv.y .pl .t{font-size:clamp(48px,7vw,84px)}
  .gv .taps,.gv .duo .taps{max-width:420px;width:100%}
  .gv .more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}.gv .chart{height:260px}
 }
@@ -137,10 +142,10 @@ dialog .top button{background:#f3e6cb}
 const $=i=>document.getElementById(i),app=$('app'),dlg=$('dlg'),KEY='punktetafel1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=n=>String(n).replace('-','−');
-const PRE=[{n:'Tutto',i:'tutto',mode:'t',low:false,target:6000},{n:'UNO',i:'farb',mode:'r',low:false,target:500,h:'uno'},{n:'Skip-Bo',i:'skip',mode:'r',low:false,target:500,h:'skip'}].sort((a,b)=>a.n.localeCompare(b.n,'de')); /* nur gewünschte Spiele */
+const PRE=[{n:'Tutto',i:'tutto',mode:'t',low:false,target:6000},{n:'UNO',i:'farb',mode:'r',low:false,target:500,h:'uno'},{n:'Skip-Bo',i:'skip',mode:'r',low:false,target:500,h:'skip'},{n:'Yahtzee',i:'yah',mode:'y',low:false,target:0,h:'yah'}].sort((a,b)=>a.n.localeCompare(b.n,'de')); /* nur gewünschte Spiele */
 /* Spiele, bei denen der Rundensieger alle Punkte bekommt */
 const kind=g=>g.mode!=='r'||g.low?'':{uno:'uno','skip-bo':'skip'}[String(g.name).toLowerCase()]||'';
-const OLD={'skip-bo':'skip',tutto:'tutto',jassen:'jass',uno:'farb',skyjo:'grid','6 nimmt!':'six','rommé':'run',wizard:'hat','tischfußball':'foos',tischtennis:'bat'};
+const OLD={yahtzee:'yah','skip-bo':'skip',tutto:'tutto',jassen:'jass',uno:'farb',skyjo:'grid','6 nimmt!':'six','rommé':'run',wizard:'hat','tischfußball':'foos',tischtennis:'bat'};
 let games={},view='home',cur=null,draft=null,ent=null,ask=null,db=null,ready=false,note='',zet={g:0,n:4,names:[],rules:true},tab='',yr='',du=[],ret='home',hTab='',evId=null,pal=-1,dl=null;
 try{games=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(games))}catch(e){}};
@@ -186,18 +191,30 @@ async function connect(){
     s.docs.forEach(d=>{const x=d.data();let g;try{g=clean(d.id,JSON.parse(x.json),true)}catch(e){return}
       if(!g)return;
       seen[d.id]=g.updated;
-      if(!games[d.id]||games[d.id].updated<g.updated){g.id=d.id;games[d.id]=g;dirty.delete(d.id);ch=true}});
+      if(!games[d.id]||games[d.id].updated<g.updated||(games[d.id].updated===g.updated&&games[d.id].mode!==g.mode)){g.id=d.id;games[d.id]=g;dirty.delete(d.id);ch=true}});
     if(!s.metadata?.fromCache){ready=true;for(const id in games)if(!(seen[id]>=games[id].updated))dirty.add(id);flush()}
     if(ch){local();if(view!=='new'&&document.activeElement?.id!=='f-new')render()}
   },()=>{note='Online-Speicher nicht erreichbar. Der Stand liegt auf diesem Gerät.';foot()});
 }
 
-const tot=g=>g.players.map((_,i)=>g.rounds.reduce((a,r)=>a+(+r[i]||0),0));
+/* Yahtzee: je Zug steht in g.left {w:Spieler, v:[Feld, Punkte, Extra-Yahtzee, fünf Würfel]} */
+const YC=['Einser','Zweier','Dreier','Vierer','Fünfer','Sechser','Dreierpasch','Viererpasch','Full House','Kleine Straße','Große Straße','Yahtzee','Chance'];
+const ycard=(g,i,skip=-1)=>{const m={};g.rounds.forEach((_,k)=>{const q=g.left?.[k];if(k!==skip&&q&&k%g.players.length===i)m[q.v[0]]={k,p:q.v[1]||0,x:q.v[2]||0}});return m};
+const yup=m=>[0,1,2,3,4,5].reduce((a,c)=>a+(m[c]?.p||0),0);
+const ypts=(c,d)=>{const n=[0,0,0,0,0,0];d.forEach(x=>n[x-1]++);const sum=d.reduce((a,b)=>a+b,0),mx=Math.max(...n),has=(...a)=>a.every(x=>n[x-1]);
+  return c<6?n[c]*(c+1):c===6?(mx>2?sum:0):c===7?(mx>3?sum:0):c===8?(n.includes(3)&&n.includes(2)?25:0):c===9?(has(1,2,3,4)||has(2,3,4,5)||has(3,4,5,6)?30:0):c===10?(has(1,2,3,4,5)||has(2,3,4,5,6)?40:0):c===11?(mx===5?50:0):sum};
+/* erlaubte Felder mit Punkten, samt Joker-Regel für weitere Yahtzees */
+function yopts(g,m,d){
+  const free=YC.map((_,c)=>c).filter(c=>!m[c]),joker=g.yx!==false&&d.length===5&&d.every(x=>x===d[0])&&!!m[11],x=joker&&m[11].p===50?1:0,o={};
+  let ok=free;if(joker){const u=d[0]-1,low=free.filter(c=>c>5);ok=free.includes(u)?[u]:low.length?low:free}
+  free.forEach(c=>{o[c]={ok:ok.includes(c),p:d.length<5?null:joker&&c===8?25:joker&&c===9?30:joker&&c===10?40:ypts(c,d)}});return {o,x,joker};
+}
+const tot=g=>g.players.map((_,i)=>g.rounds.reduce((a,r)=>a+(+r[i]||0),0)+(g.mode==='y'&&yup(ycard(g,i))>62?35:0));
 const best=(g,t=tot(g))=>g.low?Math.min(...t):Math.max(...t);
 const lead=g=>{if(g.won!=null)return[g.players[g.won]];const t=tot(g),b=best(g,t);return g.players.filter((_,i)=>t[i]===b)};
 const turn=g=>g.rounds.length%g.players.length,turns=g=>{const o=[],n=g.players.length;g.rounds.forEach((x,i)=>{const k=i/n|0;o[k]=(o[k]||x.map(()=>0)).map((v,j)=>v+(+x[j]||0))});return o};
 const last=g=>g.fin&&g.rounds.length%g.players.length>0&&tot(g).some(x=>x>=g.target);
-const hit=g=>!(g.fin&&g.rounds.length%g.players.length)&&g.target&&g.rounds.length&&tot(g).some(x=>x>=g.target);
+const hit=g=>g.mode==='y'?g.rounds.length>=13*g.players.length:!(g.fin&&g.rounds.length%g.players.length)&&g.target&&g.rounds.length&&tot(g).some(x=>x>=g.target);
 const list=()=>Object.values(games).filter(g=>!g.deleted).sort((a,b)=>b.updated-a.updated);
 const day=t=>new Date(t).toLocaleDateString('de-AT',{day:'numeric',month:'short',year:'numeric'});
 const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a[a.length-1];
@@ -224,9 +241,11 @@ const palette=c=>`<div class="pal">${SHOW.map(i=>`<button data-a="pick" data-v="
 const X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>',UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg>';
 const mee=(c,o='#fff')=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a4 4 0 0 1 3.600 5.700C19 8.600 22 10.400 22 12.400c0 1.500-2.600 1.800-5 1.900 1 2.600 3 5 3 6.500 0 .8-.5 1.200-1.400 1.200h-4c-1 0-1.300-3-2.600-3s-1.600 3-2.600 3h-4C4.500 22 4 21.600 4 20.800c0-1.500 2-3.900 3-6.500-2.400-.1-5-.4-5-1.900 0-2 3-3.800 6.400-4.700A4 4 0 0 1 12 2z" fill="${c}" ${!o&&LIGHT.includes(c)?'stroke="#1d2b2e" stroke-opacity=".45" stroke-width="1"':o?`stroke="${o}" stroke-width="1.300"`:''}/></svg>`;
 const cardI=(r,f,m)=>`<g transform="rotate(${r} 20 34)"><rect x="11" y="6" width="18" height="27" rx="3" fill="${f}"/>${m}</g>`;
+const PIPS={4:[[12,12],[28,12],[12,28],[28,28]],5:[[12,12],[28,12],[20,20],[12,28],[28,28]],6:[[12,11],[28,11],[12,20],[28,20],[12,29],[28,29]]};
 const pip=(...a)=>a.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.600" fill="#1d2b2e"/>`).join('');
 const heart='<path d="M20 25c-9-6-6-12-2.500-11 1.500.4 2.500 2 2.500 2s1-1.600 2.500-2c3.500-1 6.500 5-2.500 11z" fill="#e8503a"/>',dot=c=>`<circle cx="20" cy="19" r="6" fill="${c}"/>`;
 const ART={
+ yah:['#7a49b3',[[3,5,6],[21,5,5],[12,12,4]].map(([x,y,n],i)=>`<g transform="rotate(${[-8,9,0][i]} ${x+8} ${y+8}) translate(${x} ${i===2?17:y})"><rect width="16" height="16" rx="4" fill="${i===2?'#ffc53d':'#fff'}"/><g transform="translate(-2.500 -2.500) scale(.52)">${(PIPS[n]).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.300" fill="#1d2b2e"/>`).join('')}</g></g>`).join('')],
  die:['#e8503a','<rect x="6" y="6" width="28" height="28" rx="7" fill="#fff"/>'+pip([13,13],[27,13],[20,20],[13,27],[27,27])],
  tutto:['#1f8a8a','<g transform="rotate(-10 14 16)"><rect x="4" y="6" width="19" height="19" rx="5" fill="#fff"/><g transform="translate(3.500 5.500) scale(.5)">'+pip([13,13],[20,20],[27,27])+'</g></g><g transform="rotate(12 27 27)"><rect x="17" y="17" width="19" height="19" rx="5" fill="#ffc53d"/><g transform="translate(16.500 16.500) scale(.5)">'+pip([20,20])+'</g></g>'],
  jass:['#2c8550',cardI(-16,'#f0dcb4','')+cardI(12,'#fff',heart)],
@@ -251,7 +270,7 @@ const hero=`<div class="hero"><svg viewBox="0 0 390 250" style="overflow:visible
  <ellipse cx="196" cy="163" rx="7" ry="3.500" fill="#1d2b2e"/><g fill="#1d2b2e"><ellipse cx="170" cy="179" rx="4" ry="5"/><ellipse cx="188" cy="209" rx="4" ry="5"/><ellipse cx="179" cy="194" rx="4" ry="5"/><ellipse cx="208" cy="185" rx="3.500" ry="5"/><ellipse cx="222" cy="200" rx="3.500" ry="5"/><ellipse cx="222" cy="177" rx="3.500" ry="5"/><ellipse cx="208" cy="208" rx="3.500" ry="5"/></g>
  ${[[16,104,112,'#2c8550','#1f6a3d'],[78,128,98,'#ffc53d','#d99a14']].map(([x,y,w,c,d])=>`<ellipse cx="${x+w/2+4}" cy="${y+w*.92}" rx="${w*.46}" ry="8" fill="#08323a"/><svg x="${x+5}" y="${y+2}" width="${w}" height="${w}">${mee(d,'')}</svg><svg x="${x}" y="${y}" width="${w}" height="${w}">${mee(c,'')}</svg>`).join('')}
  </svg><h1>Punktetafel</h1></div>`;
-const chart=g=>{const n=g.rounds.length;if(n<2)return'';const W=600,H=170,c=g.players.map((_,i)=>{let a=0;return[0,...g.rounds.map(r=>a+=+r[i]||0)]}),f=c.flat(),lo=Math.min(0,...f),hi=Math.max(1,...f),x=k=>k/n*W,y=v=>H-8-(v-lo)/(hi-lo)*(H-16);
+const chart=g=>{const n=g.rounds.length;if(n<2)return'';const W=600,H=170,c=g.players.map((_,i)=>{let a=0;return[0,...g.rounds.map((r,k)=>g.mode==='y'?tot({...g,rounds:g.rounds.slice(0,k+1)})[i]:a+=+r[i]||0)]}),f=c.flat(),lo=Math.min(0,...f),hi=Math.max(1,...f),x=k=>k/n*W,y=v=>H-8-(v-lo)/(hi-lo)*(H-16);
  return `<div class="card"><span class="lab">Verlauf</span><svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Punkteverlauf über ${n} Schritte"><path d="M0 ${y(0)}H${W}" stroke="#d8c7a3" stroke-width="2" vector-effect="non-scaling-stroke"/>${c.map((a,i)=>`<path d="M${a.map((v,k)=>x(k).toFixed(1)+' '+y(v).toFixed(1)).join('L')}" fill="none" stroke="${cc(g,i)}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`).join('')}</svg></div>`};
 const item=g=>{const t=tot(g);return `<button class="game" data-a="open" data-v="${esc(g.id)}">${ico(g.name)}<span class="grow"><b>${esc(g.name)}</b><span class="who">${g.players.map((p,i)=>`<span>${mee(cc(g,i),'')}${esc(p)} ${num(t[i])}</span>`).join('')}</span><small>${g.done?'Gewonnen: '+esc(join(lead(g)))+', ':''}${day(g.updated)}</small></span></button>`};
 const nav=(a,t,c,p)=>`<button data-a="${a}"><svg viewBox="0 0 32 32" aria-hidden="true">${p}</svg>${t}</button>`;
@@ -332,7 +351,7 @@ function clean(id,o,live){
   if(o.pl)return o.pl.n?{...z,deleted:true,pl:{n:S(o.pl.n,20),c:ci(o.pl.c),x:!!o.pl.x}}:null;
   if(o.ev)return {...z,deleted:true,ev:{t:I(o.ev.t),open:!!live&&!!o.ev.open,x:!!o.ev.x}};
   const p=AR(o.players).map(x=>S(x,200)),n=p.length;if(n<2||n>12||!Array.isArray(o.rounds))return null;
-  const g={...z,players:p,rounds:o.rounds.map(x=>p.map((_,i)=>I(AR(x)[i]))),name:S(o.name),mode:['r','c','t'].includes(o.mode)?o.mode:'r',low:!!o.low,target:I(o.target),tutto:!!o.tutto,fin:!!o.fin,clock:I(o.clock),done:!!o.done,on:!!o.on,deleted:!!o.deleted,created:I(o.created),eve:o.eve?S(o.eve,60):null};
+  const g={...z,players:p,rounds:o.rounds.map(x=>p.map((_,i)=>I(AR(x)[i]))),name:S(o.name),mode:['r','c','t','y'].includes(o.mode)?o.mode:'r',low:!!o.low,target:I(o.target),tutto:!!o.tutto,fin:!!o.fin,...(o.mode==='y'?{yx:o.yx!==false}:{}),clock:I(o.clock),done:!!o.done,on:!!o.on,deleted:!!o.deleted,created:I(o.created),eve:o.eve?S(o.eve,60):null};
   if(Array.isArray(o.left))g.left=g.rounds.map((_,i)=>{const q=o.left[i];return q&&Array.isArray(q.v)?{w:Math.min(n-1,Math.max(0,I(q.w))),v:q.v.slice(0,12).map(I)}:null});
   if(Array.isArray(o.cols))g.cols=p.map((_,i)=>ci(o.cols[i]));
   if(o.won!=null&&I(o.won)>=0&&I(o.won)<n)g.won=I(o.won);
@@ -360,11 +379,12 @@ const SAND='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h16c0 7-5 9
 function calc(gs){
   const m={};
   [...gs].sort((a,b)=>a.created-b.created).forEach(g=>{const t=tot(g),w=lead(g),n=g.players.length;g.players.forEach((T,i)=>people(g,i).forEach(p=>{
-    const x=m[p.toLowerCase()]??={n:0,w:0,sum:0,hi:null,run:0,max:0,zug:0,z:0,nul:0,kl:0,rn:0,rw:0,rb:0,by:{}};
+    const x=m[p.toLowerCase()]??={n:0,w:0,sum:0,hi:null,run:0,max:0,zug:0,z:0,nul:0,kl:0,rn:0,rw:0,rb:0,yz:0,yb:0,yn:0,by:{}};
     x.p=p;x.c=colOf(p)??g.cols?.[i]??i%12;x.n++;x.sum+=t[i];x.hi=x.hi===null?t[i]:g.low?Math.min(x.hi,t[i]):Math.max(x.hi,t[i]);
     const b=x.by[g.name]??=[0,0];b[1]++;if(g.won===i)x.kl++;
     if(w.includes(T)){x.w++;b[0]++;x.max=Math.max(x.max,++x.run)}else x.run=0;
     if(kind(g))g.rounds.forEach((r,k)=>{const v=+r[i]||0;x.rn++;if(v||g.left?.[k]?.w===i)x.rw++;x.rb=Math.max(x.rb,v)});
+    if(g.mode==='y'){x.yn++;if(yup(ycard(g,i))>62)x.yb++;g.rounds.forEach((_,k)=>{const q=g.left?.[k];if(q&&k%n===i&&mem(g,k)===p&&((q.v[0]===11&&q.v[1]===50)||q.v[2]))x.yz++})}
     if(g.mode==='t')g.rounds.forEach((r,k)=>{if(k%n!==i||mem(g,k)!==p||(g.won!=null&&k===g.rounds.length-1))return;const v=+r[i]||0;x.z++;if(!v)x.nul++;x.zug=Math.max(x.zug,v)})}))});
   return Object.values(m).sort((a,b)=>b.w-a.w||b.w/b.n-a.w/a.n||a.p.localeCompare(b.p,'de'));
 }
@@ -380,9 +400,9 @@ const AW={
  stamm:medal('#ff8a00','<path d="M20 17h17v20a4 4 0 0 1-4 4h-9a4 4 0 0 1-4-4z" fill="#ffc53d"/><path d="M37 21h4a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-4" fill="none" stroke="#c98a0c" stroke-width="3.500"/><path d="M18 17a5 5 0 0 1 6-5 6 6 0 0 1 10 1 4 4 0 0 1 5 4z" fill="#fff" stroke="#d9c69f"/>')};
 function awards(l,dec){
   const top=k=>{const m=Math.max(0,...l.map(x=>x[k]));return m?[l.filter(x=>x[k]===m).map(x=>x.p),m]:null},hs=Math.max(0,...l.map(x=>x.hi));
-  const se=top('max'),z=top('zug'),kl=top('kl'),pe=top('nul'),st=top('n'),rb=top('rb'),rw=top('rw'),zk=(n,a,b)=>dec(n)+' '+(n===1?a:b);
+  const se=top('max'),z=top('zug'),kl=top('kl'),pe=top('nul'),st=top('n'),rb=top('rb'),yz=top('yz'),yb=top('yb'),rw=top('rw'),zk=(n,a,b)=>dec(n)+' '+(n===1?a:b);
   return [['serie','Drei in Folge',se&&se[1]>2?[se[0],se[1]+' Siege am Stück']:null,'Gewinne dreimal hintereinander'],
-   ...(tab&&tab!=='Tutto'?[['zug','Beste Runde',rb&&[rb[0],dec(rb[1])+' Punkte'],'Gewinne eine Runde'],['krone','Rundenkönig',rw&&[rw[0],zk(rw[1],'Runde','Runden')+' gewonnen'],'Gewinne die meisten Runden']]:[['zug','Bester Zug',z&&[z[0],dec(z[1])+' Punkte'],'Hol Punkte bei Tutto']]),
+   ...(tab==='Yahtzee'?[['zug','Würfelglück',yz&&[yz[0],zk(yz[1],'Yahtzee','Yahtzees')],'Würfle einen Yahtzee'],['krone','Bonusjäger',yb&&[yb[0],yb[1]+' mal den Bonus geholt'],'Schaff oben 63 Punkte']]:tab&&tab!=='Tutto'?[['zug','Beste Runde',rb&&[rb[0],dec(rb[1])+' Punkte'],'Gewinne eine Runde'],['krone','Rundenkönig',rw&&[rw[0],zk(rw[1],'Runde','Runden')+' gewonnen'],'Gewinne die meisten Runden']]:[['zug','Bester Zug',z&&[z[0],dec(z[1])+' Punkte'],'Hol Punkte bei Tutto']]),
    ...(tab==='Tutto'||!tab?[['klee','Glückskleeblatt',kl&&[kl[0],zk(kl[1],'Sieg','Siege')+' mit Kleeblatt'],'Gewinne mit der Kleeblatt-Karte']]:[]),
    ...(tab&&tab!=='Tutto'?[]:[['pech','Pechvogel',pe&&[pe[0],zk(pe[1],'Zug','Züge')+' ohne Punkte'],'Zum Glück noch niemand']]),
    ...(tab?[['hoch','Gipfelstürmer',hs&&!l.low?[l.filter(x=>x.hi===hs).map(x=>x.p),dec(hs)+' Punkte am Ende']:null,'Höchster Endstand']]:[]),
@@ -415,7 +435,7 @@ function stats(){
   ${ys.length?`<div class="tabs">${press('yr','',!yr,'Alle Jahre')}${ys.map(y=>press('yr',y,+yr===y,y)).join('')}</div>`:''}
   ${l.length?`<h2>${gs.length} ${gs.length===1?'Spiel':'Spiele'} beendet</h2><div class="sl">
   ${l.map(x=>`<div class="card st" style="--c:${COL[x.c]}"><h3>${mee(COL[x.c],'')}<span>${esc(x.p)}</span><b>${x.w}</b><small>${x.w===1?'Sieg':'Siege'}</small></h3><div class="q"><i style="width:${x.w/x.n*100}%"></i></div>
-   <dl>${f('Gespielt',x.n)}${f('Gewonnen',pc(x.w,x.n))}${f('Längste Serie',x.max)}${tab?f('Schnitt pro Spiel',dec(x.sum/x.n))+f('Bester Endstand',dec(x.hi))+(x.z?f('Bester Zug',dec(x.zug))+f('Züge ohne Punkte',pc(x.nul,x.z)):'')+(x.rn?f('Gewonnene Runden',x.rw+' von '+x.rn)+f('Beste Runde',dec(x.rb)):''):(Object.keys(x.by).length>1?Object.entries(x.by).map(([n,b])=>f(esc(n),b[0]+' von '+b[1])).join(''):'')}</dl></div>`).join('')}</div>
+   <dl>${f('Gespielt',x.n)}${f('Gewonnen',pc(x.w,x.n))}${f('Längste Serie',x.max)}${tab?f('Schnitt pro Spiel',dec(x.sum/x.n))+f('Bester Endstand',dec(x.hi))+(x.z?f('Bester Zug',dec(x.zug))+f('Züge ohne Punkte',pc(x.nul,x.z)):'')+(x.rn?f('Gewonnene Runden',x.rw+' von '+x.rn)+f('Beste Runde',dec(x.rb)):'')+(x.yn?f('Yahtzees',x.yz)+f('Bonus oben',x.yb+' von '+x.yn):''):(Object.keys(x.by).length>1?Object.entries(x.by).map(([n,b])=>f(esc(n),b[0]+' von '+b[1])).join(''):'')}</dl></div>`).join('')}</div>
   <h2>Auszeichnungen</h2><div class="aw">${awards(l,dec)}</div>
   <h2>Vergleich</h2><div class="sl">${l.length>1?duel(gs,l):''}${champs(all)}</div>`
   :`<div class="card"><span class="lab">Noch keine Zahlen</span><p>Die Statistik füllt sich, sobald ein Spiel${tab?' '+esc(tab):''} beendet ist.</p></div>`}`;
@@ -438,6 +458,13 @@ const helpUno=(c,ol)=>`<div class="sl">${c('Ziel','<p>Werde deine Karten als Ers
   ${c('Punkte','<p>Zahlenkarten zählen ihren Wert, Aktionskarten 20 und Joker 50 Punkte. Die App rechnet das für dich zusammen.</p><p>Variante: Jeder zählt die eigenen Restkarten. Hat jemand 500, gewinnt, wer am wenigsten hat. Das stellst du beim Start ein.</p>')}</div>
   <div class="card"><span class="lab">Die Karten</span>${rows([['Aussetzen','#d63f2b','⊘',34,'Der nächste Spieler ist nicht dran.'],['Retour','#2c8550','⇄',32,'Die Richtung wechselt. Zu zweit wirkt die Karte wie Aussetzen.'],['Zieh zwei','#2268c8','+2',26,'Der nächste Spieler zieht zwei Karten und setzt aus.'],['Farbwahl','#17191a','★',32,'Passt immer. Du bestimmst, mit welcher Farbe es weitergeht.'],['Zieh vier','#7a49b3','+4',26,'Du wählst die Farbe, der Nächste zieht vier Karten und setzt aus. Legen darfst du sie nur, wenn du keine Karte in der liegenden Farbe hast.']])}</div>
   ${c('Gut zu wissen','<p>Eine +2 mit einer weiteren +2 zu beantworten, ist eine beliebte Hausregel, steht aber nicht in der Anleitung. Macht das vorher aus.</p>')}`;
+const helpYah=(c,ol)=>{const w=(t,d,p)=>`<div class="rc" style="grid-template-columns:minmax(0,1fr) auto;gap:8px"><div><b>${t}</b><div style="display:flex;gap:3px;margin-top:5px">${d.map(die).join('').replace(/<svg /g,'<svg style="width:28px" ')}</div></div><b>${p}</b></div>`;
+return `<div class="sl">${c('Ziel','<p>Fülle mit fünf Würfeln deine 13 Felder und hol dabei die meisten Punkte. Das Spiel ist auch als Kniffel bekannt.</p>')}
+  ${c('Dein Zug',ol(['Wirf alle fünf Würfel.','Lass liegen, was dir gefällt, und wirf den Rest noch einmal. Das geht höchstens zweimal, also insgesamt drei Würfe.','Füll danach genau ein freies Feld aus. Passt nichts, streichst du eines mit 0 Punkten.']))}
+  ${c('Oberer Block','<p>Bei Einsern bis Sechsern zählen nur die Würfel mit dieser Zahl. Drei Vierer bringen also 12 Punkte.</p><p>Hast du oben zusammen mindestens 63 Punkte, gibt es 35 Punkte Bonus. Das schaffst du zum Beispiel mit drei Stück von jeder Zahl.</p>')}
+  ${c('Unterer Block',w('Dreierpasch',[4,4,4,2,6],'20')+w('Viererpasch',[5,5,5,5,1],'21')+w('Full House',[3,3,3,6,6],'25')+w('Kleine Straße',[2,3,4,5,2],'30')+w('Große Straße',[2,3,4,5,6],'40')+w('Yahtzee',[6,6,6,6,6],'50')+w('Chance',[1,3,4,6,6],'20')+'<p><small>Bei Dreierpasch, Viererpasch und Chance zählen alle Augen zusammen, die anderen haben feste Punkte.</small></p>')}
+  ${c('Noch ein Yahtzee','<p>Steht in deinem Yahtzee-Feld schon 50, bekommst du für jeden weiteren 100 Punkte extra. Hast du das Feld gestrichen, gibt es den Bonus nicht.</p><p>Eintragen musst du den Wurf trotzdem: zuerst oben bei seiner Zahl. Ist das Feld voll, gilt er unten als Joker, auch für Full House und Straßen. Die App zeigt nur die erlaubten Felder.</p><p>Ihr spielt ohne diese Regel? Dann wähl beim Start „Ohne Extra“.</p>')}
+  ${c('Spielende','<p>Sind alle Felder voll, gewinnt, wer insgesamt die meisten Punkte hat.</p>')}</div>`};
 const helpSkip=(c,ol)=>`<div class="sl">${c('Ziel','<p>Leere als Erster deinen Spielerstapel. Über mehrere Runden gewinnt, wer zuerst 500 Punkte hat.</p>')}
   ${c('Vorbereitung','<p>Zu zweit bis zu viert bekommt jeder 30 Karten als Spielerstapel, zu fünft oder sechst 20. Deck nur die oberste Karte auf. Für ein kürzeres Spiel nehmt ihr weniger Karten.</p>')}
   ${c('Dein Zug',ol(['Füll deine Hand auf fünf Karten auf.','Leg Karten auf die Ablegestapel in der Mitte. Jeder beginnt mit 1 und geht der Reihe nach bis 12.','Du darfst von der Hand, vom Spielerstapel und von deinen Hilfsstapeln legen, jeweils die oberste Karte.','Sind alle fünf Handkarten weg, zieh fünf neue und spiel weiter.','Zum Schluss legst du eine Handkarte auf einen deiner Hilfsstapel. Damit ist dein Zug vorbei.']))}
@@ -447,8 +474,9 @@ const helpSkip=(c,ol)=>`<div class="sl">${c('Ziel','<p>Leere als Erster deinen S
 function help(){
   const c=(t,b)=>`<div class="card"><span class="lab">${t}</span>${b}</div>`,ol=a=>`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
   return `<div class="top">${back.replace('"home"','"hback"')}<h1>Anleitung</h1></div><div class="tabs">${PRE.map(p=>press('ht',p.h||'',hTab===(p.h||''),p.n)).join('')}${press('ht','app',hTab==='app','Die App')}</div>
-  ${hTab==='uno'?helpUno(c,ol):hTab==='skip'?helpSkip(c,ol):hTab?`<div class="sl">${c('Spiel starten',ol(['Tipp auf „Neues Spiel“ und trag die Namen in Sitzreihenfolge ein. Gespeicherte Spieler tippst du nur an.','Tipp auf eine Figur, um die Farbe zu wählen.','Lege fest, wer beginnt: mit dem Pfeil nach oben schieben oder auslosen.','Wähle, bei wie vielen Punkten Schluss ist und ob ihr die Runde fertig spielt.']))}
+  ${hTab==='uno'?helpUno(c,ol):hTab==='skip'?helpSkip(c,ol):hTab==='yah'?helpYah(c,ol):hTab?`<div class="sl">${c('Spiel starten',ol(['Tipp auf „Neues Spiel“ und trag die Namen in Sitzreihenfolge ein. Gespeicherte Spieler tippst du nur an.','Tipp auf eine Figur, um die Farbe zu wählen.','Lege fest, wer beginnt: mit dem Pfeil nach oben schieben oder auslosen.','Wähle, bei wie vielen Punkten Schluss ist und ob ihr die Runde fertig spielt.']))}
   ${c('Punkte eintragen',ol(['Unten steht, wer dran ist. Tipp darauf.','Zähl die Punkte mit den Schnelltasten zusammen oder tipp sie ein.','„Mal 2“ verdoppelt die Zahl, die gerade dasteht.','„Plus/Minus“ trägt 1000 Punkte ein und zieht sie dem Führenden ab.','„Null oder Stop“ beendet den Zug ohne Punkte.']))}
+  ${c('Yahtzee','<p>Tipp auf „… ist dran“ und dann auf deine fünf Würfel. Die App zeigt bei jedem freien Feld, wie viele Punkte es bringt. Tipp auf das Feld, fertig. Bonus und Summen rechnet sie selbst.</p>')}
   ${c('UNO und Skip-Bo','<p>Nach jeder Runde tippst du auf „Runde eintragen“ und wählst, wer gewonnen hat. Dann gibst du ein, was die anderen noch übrig haben. Die Punkte rechnet die App aus.</p>')}
   ${c('Teams','<p>Wähle beim Start „In Teams“ und tipp auf „Team 1“, um jemanden umzusetzen. Das Team sammelt gemeinsam, bei Tutto wird abwechselnd gewürfelt. In der Statistik zählt jede Person einzeln, der Endstand ist der des Teams.</p>')}
   ${c('Zuguhr','<p>Gibt es bei Tutto. Die Zeit wählst du beim Start. Beim ersten Zug drückst du auf „Start“, danach läuft die Uhr nach jedem Eintrag von selbst neu. Ist die Zeit um, entscheidet ihr, was passiert.</p>')}
@@ -467,14 +495,30 @@ function help(){
   <div class="sl">${c('Spielende','<p>Je nach Ausgabe ist bei 6000 Punkten sofort Schluss, oder ihr spielt die Runde fertig, bis alle gleich oft dran waren. Dann gewinnt, wer am meisten hat. Beides kannst du beim Start einstellen.</p>')}
   ${c('Gut zu wissen','<p>Führst du selbst und ziehst Plus/Minus, wird niemandem etwas abgezogen. Nach der älteren Anleitung setzt du dann aus. Macht euch das vor dem Spiel aus.</p>')}</div>`}`;
 }
-const RULE={tutto:[['1 zählt 100, 5 zählt 50','Drilling: Augenzahl mal 100, drei Einser 1000','Tutto: alle sechs Würfel haben gezählt','Stop: Zug vorbei, keine Punkte','Bonus: bei Tutto Kartenwert dazu'],
+const RULE={yah:[['Pro Zug bis zu drei Würfe mit fünf Würfeln','Nach jedem Wurf beliebige Würfel liegen lassen','Nach jedem Zug genau ein Feld ausfüllen','Passt nichts: ein Feld mit 0 streichen','Nach 13 Runden ist Schluss'],
+  ['Kleine Straße: vier Zahlen der Reihe nach','Große Straße: fünf Zahlen der Reihe nach','Full House: Drilling und Paar','Extra-Yahtzee: nur wenn im Feld schon 50 steht','Bonus: oben im Schnitt dreimal jede Zahl']],
+ tutto:[['1 zählt 100, 5 zählt 50','Drilling: Augenzahl mal 100, drei Einser 1000','Tutto: alle sechs Würfel haben gezählt','Stop: Zug vorbei, keine Punkte','Bonus: bei Tutto Kartenwert dazu'],
      ['Mal 2: bei Tutto Punkte des Zugs verdoppeln','Feuerwerk: würfeln bis zur Niete, Punkte zählen','Plus/Minus: bei Tutto +1000, Führender -1000','Straße: 1 bis 6 geschafft, 2000 Punkte','Kleeblatt: zweimal Tutto gewinnt das Spiel']],
  farb:[['Rundensieg: wer zuerst keine Karten mehr hat','Er bekommt die Punkte aller übrigen Karten','Zahlenkarten: aufgedruckter Wert','Aktionskarten: je 20 Punkte','Joker und +4: je 50 Punkte'],
   ['Vorletzte Karte gelegt: UNO rufen!','Vergessen und erwischt: 2 Karten ziehen','Ende: wer zuerst 500 Punkte hat','Variante: Jeder zählt die eigenen Karten,','bei 500 gewinnt, wer am wenigsten hat']],
  skip:[['Ziel: den eigenen Spielerstapel zuerst leeren','2 bis 4 Spieler: je 30 Karten im Stapel','5 oder 6 Spieler: je 20 Karten im Stapel','Ablegestapel: 1 bis 12 der Reihe nach','Skip-Bo-Karte: Joker für jede Zahl'],
   ['Zugbeginn: auf 5 Handkarten auffüllen','Zugende: 1 Karte auf einen Hilfsstapel','Rundensieg: 25 Punkte','Dazu 5 pro Karte in fremden Spielerstapeln','Ende: wer zuerst 500 Punkte hat']]};
 /* Spielezettel: eine Zeichnung in mm, für Vorschau und PDF */
+function paperY(z){
+  const o=[],wide=z.n>6,W=wide?297:210,H=wide?210:297,M=12,lw=wide?62:56,cw=(W-2*M-lw)/z.n,top=27,K='#1d2b2e',G='#9aa5a3';
+  const L=(...a)=>o.push(['L',...a]),T=(x,y,t,s,al='left',b=0,c=K,mw=0)=>o.push(['T',x,y,t,s,al,b,c,mw]),R=(...a)=>o.push(['R',...a]);
+  const rows=[['','',0],['Einser','nur Einser zählen'],['Zweier','nur Zweier zählen'],['Dreier','nur Dreier zählen'],['Vierer','nur Vierer zählen'],['Fünfer','nur Fünfer zählen'],['Sechser','nur Sechser zählen'],['Summe oben','',1],['Bonus','ab 63 Punkten: 35',1],['Dreierpasch','alle Augen'],['Viererpasch','alle Augen'],['Full House','25'],['Kleine Straße','30'],['Große Straße','40'],['Yahtzee','50'],['Chance','alle Augen'],['Extra-Yahtzee','je 100',1],['Summe unten','',1],['Gesamt','',2]];
+  const end=H-M-(z.rules?36:0),h=Math.min(12,(end-top)/rows.length),yE=top+rows.length*h;
+  T(M,20,'Yahtzee',26,'left',1);T(W-M-52,19,'Datum',10);L(W-M-40,20,W-M,20,.3,K);
+  rows.forEach(([a,b,k],i)=>{const y=top+i*h;if(k)R(M,y,W-2*M,h,k>1?'#ffe3a0':'#f1eee6');T(M+2,y+h*.66,a,k?10.500:10,'left',k?1:0);if(b)T(M+lw-2-b.length*1.480,y+h*.66,b,7.500,'left',0,'#5c6a68')});
+  z.names.forEach((p,i)=>{const x=M+lw+i*cw;T(x+cw/2,top+h*.62,p.n,11,'center',1,K,cw-3);R(x,top+h-1.600,cw,1.600,COL[p.c])});
+  for(let i=0;i<=rows.length;i++)L(M,top+i*h,W-M,top+i*h,[0,1,7,9,16,18,19].includes(i)?.5:.15,[0,1,7,9,16,18,19].includes(i)?K:G);
+  L(M,top,M,yE,.5,K);for(let i=0;i<=z.n;i++)L(M+lw+i*cw,top,M+lw+i*cw,yE,i===0||i===z.n?.5:.3,K);
+  if(z.rules){const y=yE+8,hw=(W-2*M)/2;T(M,y,'Kurz gemerkt',11,'left',1);RULE.yah.forEach((a,c)=>a.forEach((t,i)=>T(M+c*hw,y+6+i*4.800,t,9)))}
+  return {W,H,o};
+}
 function paper(z){
+  if(z.p.mode==='y')return paperY(z);
   const o=[],wide=z.n>6,W=wide?297:210,H=wide?210:297,M=12,nr=10,cw=(W-2*M-nr)/z.n,h=8.5,top=33;
   const L=(...a)=>o.push(['L',...a]),T=(x,y,t,s,al='left',b=0,c='#1d2b2e',mw=0)=>o.push(['T',x,y,t,s,al,b,c,mw]),R=(...a)=>o.push(['R',...a]);
   T(M,22,z.p.n,30,'left',1);T(W-M-92,21,'Datum',10);L(W-M-80,22,W-M-44,22,.3,'#1d2b2e');T(W-M-38,21,'Ziel',10);L(W-M-29,22,W-M,22,.3,'#1d2b2e');
@@ -505,7 +549,7 @@ function pdfPaper(d){
 function zettel(){
   const l=roster();
   return `<div class="top">${back}<h1>Spielezettel</h1></div><p>Leere Vorlage zum Ausdrucken und selber Ausfüllen.</p>
-  <div class="pre">${PRE.map((p,i)=>`<button data-a="zg" data-v="${i}" aria-pressed="${zet.g===i}">${ico(p.n)}${p.n}</button>`).join('')}</div>
+  <div class="pre ${PRE.length===4?'p2':''}">${PRE.map((p,i)=>`<button data-a="zg" data-v="${i}" aria-pressed="${zet.g===i}">${ico(p.n)}${p.n}</button>`).join('')}</div>
   <div class="card"><span class="lab">Wie viele Spieler?</span><div class="pal" style="margin:0">${[2,3,4,5,6,7,8,9,10].map(n=>`<button data-a="zn" data-v="${n}" aria-pressed="${zet.n===n}" style="--c:${zet.n===n?'#ffc53d':'#f3e6cb'}">${n}</button>`).join('')}</div></div>
   ${l.length?`<div class="card"><span class="lab">Namen eindrucken</span><div class="row">${l.map(p=>`<button class="chip" data-a="zname" data-v="${esc(p.n)}" aria-pressed="${zet.names.includes(p.n)}">${mee(COL[p.c],'')}${esc(p.n)}</button>`).join('')}</div><small>Ohne Auswahl bleiben die Namensfelder leer.</small></div>`:''}
   <div class="card"><span class="lab">Kurzregeln unten</span><div class="row">${press('zr','1',zet.rules,'Mit Regeln')}${press('zr','',!zet.rules,'Mehr Zeilen')}</div></div>
@@ -520,36 +564,55 @@ const maxT=d=>Math.max(2,d.players.length>>1),TC=['#d63f2b','#2268c8','#2c8550',
 function form(){
   const d=fix(draft),known=roster().filter(p=>!d.players.some(q=>q.trim().toLowerCase()===p.n.toLowerCase())),P=PRE[d.pre]||PRE[0];
   return `<div class="top">${back}<h1>${PRE.length>1?'Neues Spiel':P.n}</h1>${PRE.length>1?'':ico(P.n)}</div>
-  ${PRE.length>1?`<div class="pre">${PRE.map((p,i)=>`<button data-a="pre" data-v="${i}" aria-pressed="${d.pre===i}">${ico(p.n)}${p.n}</button>`).join('')}</div>`:''}
+  ${PRE.length>1?`<div class="pre ${PRE.length===4?'p2':''}">${PRE.map((p,i)=>`<button data-a="pre" data-v="${i}" aria-pressed="${d.pre===i}">${ico(p.n)}${p.n}</button>`).join('')}</div>`:''}
   <div class="card"><span class="lab">Wer spielt mit?</span><div class="row" style="margin-bottom:12px">${press('tm','',!d.tm,'Jeder für sich')}${press('tm','1',d.tm,'In Teams')}</div>
   ${d.players.map((p,i)=>`<div class="name"><button class="fig" id="fig${i}" data-a="pal" data-v="${i}" aria-label="Farbe für Spieler ${i+1} wählen">${mee(COL[d.cols[i]],'')}</button><input id="f-p${i}" data-p="${i}" maxlength="20" autocomplete="off" aria-label="Spieler ${i+1}" placeholder="Spieler ${i+1}" value="${esc(p)}">${d.tm?`<button class="tb" style="--c:${TC[d.team[i]]}" data-a="team" data-v="${i}" aria-label="Team ${d.team[i]+1}, wechseln">Team ${d.team[i]+1}</button>`:i?`<button class="sq" data-a="up" data-v="${i}" aria-label="Spieler ${i+1} nach vorne">${UP}</button>`:'<span class="sq"></span>'}${d.players.length>2?`<button class="sq" data-a="rm" data-v="${i}" aria-label="Spieler ${i+1} entfernen">${X}</button>`:''}</div>${pal===i?palette(d.cols[i]):''}`).join('')}
   <div class="row">${d.players.length<12?'<button data-a="add">Spieler dazu</button>':''}<button data-a="draw">Startspieler auslosen</button>${known.map(p=>`<button class="chip" data-a="known" data-v="${esc(p.n)}">${mee(COL[p.c],'')}${esc(p.n)}</button>`).join('')}</div>
   ${d.drawn?`<p class="drawn" role="status">${esc(d.players[0].trim()||'Spieler 1')} beginnt</p>`:''}
-  <p><small>${d.tm?'Tipp auf „Team 1“, um jemanden ins andere Team zu setzen.'+(d.mode==='t'?' Im Team würfelt ihr abwechselnd.':''):'Wer oben steht, beginnt.'} Tipp auf eine Figur, um die Farbe zu wählen.</small></p></div>
-  <div class="card"><label for="f-target">Spielende bei … Punkten</label><input id="f-target" data-f="target" inputmode="numeric" maxlength="6" value="${esc(d.target)}">
+  <p><small>${d.tm?'Tipp auf „Team 1“, um jemanden ins andere Team zu setzen.'+('ty'.includes(d.mode)?' Im Team würfelt ihr abwechselnd.':''):'Wer oben steht, beginnt.'} Tipp auf eine Figur, um die Farbe zu wählen.</small></p></div>
+  ${d.mode==='y'?`<div class="card"><span class="lab">Weitere Yahtzees</span><div class="row">${press('yx','1',d.yx!==false,'100 Bonus und Joker')}${press('yx','',d.yx===false,'Ohne Extra')}</div><p><small>${d.yx!==false?'Steht im Yahtzee-Feld schon 50, bringt jeder weitere 100 Punkte dazu. Außerdem gilt er als Joker.':'Ein weiterer Yahtzee zählt wie ein normaler Wurf.'}</small></p></div>`:''}
+  <div class="card" ${d.mode==='y'?'hidden':''}><label for="f-target">Spielende bei … Punkten</label><input id="f-target" data-f="target" inputmode="numeric" maxlength="6" value="${esc(d.target)}">
   ${d.mode!=='t'?'':`<span class="lab" style="margin-top:16px">Wenn jemand das Ziel erreicht</span><div class="row">${press('fin','',!d.fin,'Sofort Schluss')}${press('fin','1',d.fin,'Runde fertig spielen')}</div>`}</div>
   ${P.h==='uno'?`<div class="card"><span class="lab">Wertung</span><div class="row">${press('low','',!d.low,'Rundensieger bekommt alles')}${press('low','1',d.low,'Jeder zählt seine Karten')}</div><p><small>${d.low?'Jeder schreibt auf, was er noch auf der Hand hat. Am Ende gewinnt, wer am wenigsten hat.':'Wer zuerst fertig ist, bekommt die Punkte aller Karten, die die anderen noch halten.'}</small></p></div>`:''}
   ${d.mode!=='t'?'':`<div class="card"><span class="lab">Zuguhr</span><div class="row">${[[0,'Aus'],[30,'30 Sek.'],[60,'1 Min.'],[90,'1½ Min.'],[120,'2 Min.']].map(([v,t])=>press('clock',v,(+d.clock||0)===v,t)).join('')}</div></div>`}
   <p class="err" id="err" role="alert"></p>
   <div class="foot"><div><button class="main" data-a="start">Spiel starten</button></div></div>`;
 }
+/* Yahtzee: Punkteblock und Würfeleingabe */
+function yblock(g,end){
+  const n=g.players.length,C=g.players.map((_,i)=>ycard(g,i)),t=tot(g),T=end||g.done?-1:turn(g);
+  const row=c=>`<tr><td>${YC[c]}</td>${C.map((m,i)=>`<td>${m[c]?(g.done?m[c].p:`<button class="cb" data-a="yedit" data-v="${m[c].k}" aria-label="${YC[c]} von ${esc(g.players[i])} ändern">${m[c].p}</button>`):i===T?'<button class="cb nx" data-a="yturn" aria-label="'+YC[c]+' eintragen">·</button>':''}</td>`).join('')}</tr>`;
+  const sum=(l,f)=>`<tr class="s"><td>${l}</td>${C.map((m,i)=>`<td>${f(m,i)}</td>`).join('')}</tr>`,low=m=>[6,7,8,9,10,11,12].reduce((a,c)=>a+(m[c]?.p||0),0),ex=m=>100*Object.values(m).reduce((a,x)=>a+x.x,0);
+  return `<div class="card yt"><span class="lab">Punkteblock</span><div class="scroll"><table><tr><th></th>${g.players.map((p,i)=>`<th style="--c:${cc(g,i)}">${esc(p)}</th>`).join('')}</tr>
+  ${[0,1,2,3,4,5].map(row).join('')}${sum('Bonus ab 63',m=>{const u=yup(m),all=[0,1,2,3,4,5].every(c=>m[c]);return u>62?'+35':all?'0':'<small style="display:inline;color:inherit">'+u+'/63</small>'})}
+  ${[6,7,8,9,10,11,12].map(row).join('')}${g.yx!==false?sum('Extra-Yahtzee',m=>ex(m)?'+'+ex(m):'–'):''}${sum('Gesamt',(m,i)=>t[i])}</table></div>${g.done?'':'<p><small>Tipp auf eine Zahl, um einen Zug zu ändern.</small></p>'}</div>`;
+}
+function ysheet(g){
+  const i=ent.idx%g.players.length,{o,x,joker}=yopts(g,ycard(g,i,ent.idx),ent.d),full=ent.d.length===5;
+  return `<div class="top" style="margin:0"><h1 style="font-size:26px">${esc(mem(g,ent.idx))}</h1><button data-a="close">Abbrechen</button></div>
+  <div class="split"><div><div class="ds">${[0,1,2,3,4].map(k=>ent.d[k]?`<button data-a="drem" data-v="${k}" aria-label="${ent.d[k]} wieder wegnehmen">${die(ent.d[k])}</button>`:'<button disabled style="opacity:1" aria-hidden="true"><i></i></button>').join('')}</div>
+  <div class="dk">${[1,2,3,4,5,6].map(n=>`<button data-a="dadd" data-v="${n}" aria-label="Würfel ${n}" ${full?'disabled':''}>${die(n)}</button>`).join('')}</div>
+  <p role="status">${!full?'Tipp deine fünf Würfel an.':x?'Noch ein Yahtzee: 100 Punkte extra!':joker?'Yahtzee als Joker.':'Wähl das Feld. Mit 0 streichst du es.'}</p></div>
+  <div class="yc">${YC.map((t,c)=>{const q=o[c];return `<button data-a="ycat" data-v="${c}" class="${q?.ok&&q.p>0?'g':''} ${ent.cat===c?'cur':''}" ${q?.ok&&full?'':'disabled'}><span>${t}</span><b>${q&&q.p!==null&&q.ok?q.p:''}</b></button>`}).join('')}</div></div>`;
+}
 function game(){
   const g=games[cur];if(!g||g.deleted){view='home';return home()}
   const t=tot(g),b=best(g,t),any=g.rounds.length,rank=i=>1+t.filter(x=>g.low?x<t[i]:x>t[i]).length;
-  const end=g.done||(hit(g)&&!g.on),w=lead(g);
+  const end=g.done||(hit(g)&&(!g.on||g.mode==='y')),w=lead(g);
   const N=g.players.length,K=N===4?2:N<4?N:N<7?3:4,RW=Math.ceil(N/K);
-  return `<div class="gv ${RW>1?'r2':''}" style="--k:${K};--rows:${RW};--ck:${clkOn(g)?76:0}px"><div class="top">${back}<h1>${esc(g.name)}</h1><button data-a="help">Regeln</button></div>
+  return `<div class="gv ${RW>1?'r2':''} ${g.mode==='y'?'y':''}" style="--k:${K};--rows:${RW};--ck:${clkOn(g)?76:0}px"><div class="top">${back}<h1>${esc(g.name)}</h1><button data-a="help">Regeln</button></div>
   <p>${g.low?'Wenigste':'Meiste'} Punkte gewinnen${g.target?', Ende bei '+g.target:''}</p>
   ${!g.done&&last(g)?'<p class="drawn" role="status">Letzte Runde! Spielt sie noch fertig.</p>':''}
-  ${end&&any?`<div class="win">${[...Array(16)].map((_,i)=>`<u style="left:${3+i*6.1}%;background:${['#e8503a','#2268c8','#fff','#2c8550'][i%4]};animation-delay:${i*7%11/10}s"></u>`).join('')}${cup}<b>${w.length>1?'Gleichstand: '+esc(join(w)):esc(w[0])+(g.teams?' gewinnen!':' gewinnt!')}</b><div class="row">${g.eve&&games[g.eve]?.ev&&!games[g.eve].ev.x&&g.done?`<button data-a="eve" data-v="${esc(g.eve)}">Zum Spieleabend</button>`:''}${g.done?'<button data-a="again">Revanche, '+esc(people(g,1)[0])+' beginnt</button><button data-a="reopen">Weiterspielen</button>':'<button data-a="done">Spiel beenden</button><button data-a="on">Weiterspielen</button>'}</div></div>`:''}
+  ${end&&any?`<div class="win">${[...Array(16)].map((_,i)=>`<u style="left:${3+i*6.1}%;background:${['#e8503a','#2268c8','#fff','#2c8550'][i%4]};animation-delay:${i*7%11/10}s"></u>`).join('')}${cup}<b>${w.length>1?'Gleichstand: '+esc(join(w)):esc(w[0])+(g.teams?' gewinnen!':' gewinnt!')}</b><div class="row">${g.eve&&games[g.eve]?.ev&&!games[g.eve].ev.x&&g.done?`<button data-a="eve" data-v="${esc(g.eve)}">Zum Spieleabend</button>`:''}${g.done?'<button data-a="again">Revanche, '+esc(people(g,1)[0])+' beginnt</button><button data-a="reopen">'+(g.mode==='y'?'Doch noch ändern':'Weiterspielen')+'</button>':'<button data-a="done">Spiel beenden</button>'+(g.mode==='y'?'':'<button data-a="on">Weiterspielen</button>')}</div></div>`:''}
   ${clkOn(g)?`<div class="clk" id="clk">${SAND}<b id="ckt"></b><div class="q"><i id="cki"></i></div><button id="ckb" data-a="ckgo"></button></div>`:''}
-  <div class="pls ${g.mode==='c'&&g.players.length===2?'duo':''}">${g.players.map((p,i)=>`<div class="pl ${g.mode==='t'&&!end&&i===turn(g)?'now':''}" style="${sty(cc(g,i))}">${mee('currentColor','')}<span class="n">${esc(p)}<small>${g.mode==='t'&&!end&&i===turn(g)?(g.teams?esc(mem(g))+' am Zug':'Am Zug'):any?((g.won!=null?w.includes(p):t[i]===b)?(w.length>1?'Gleichauf vorne':g.done?'Gewonnen':'In Führung'):'Platz '+rank(i)):'Bereit'}</small></span><span class="t">${num(t[i])}</span>${g.target?`<div class="bar"><i style="width:${Math.max(0,Math.min(100,t[i]/g.target*100))}%"></i></div>`:''}${g.mode==='c'&&!g.done?`<div class="taps">${[-1,1,5,10].map(n=>`<button data-a="tap" data-v="${i},${n}" aria-label="${esc(p)} ${n>0?'plus':'minus'} ${Math.abs(n)}">${n>0?'+':'−'}${Math.abs(n)}</button>`).join('')}</div>`:''}</div>`).join('')}</div>
+  <div class="pls ${g.mode==='c'&&g.players.length===2?'duo':''}">${g.players.map((p,i)=>`<div class="pl ${'ty'.includes(g.mode)&&!end&&i===turn(g)?'now':''}" style="${sty(cc(g,i))}">${mee('currentColor','')}<span class="n">${esc(p)}<small>${'ty'.includes(g.mode)&&!end&&i===turn(g)?(g.teams?esc(mem(g))+' am Zug':'Am Zug'):any?((g.won!=null?w.includes(p):t[i]===b)?(w.length>1?'Gleichauf vorne':g.done?'Gewonnen':'In Führung'):'Platz '+rank(i)):'Bereit'}</small></span><span class="t">${num(t[i])}</span>${g.target?`<div class="bar"><i style="width:${Math.max(0,Math.min(100,t[i]/g.target*100))}%"></i></div>`:''}${g.mode==='c'&&!g.done?`<div class="taps">${[-1,1,5,10].map(n=>`<button data-a="tap" data-v="${i},${n}" aria-label="${esc(p)} ${n>0?'plus':'minus'} ${Math.abs(n)}">${n>0?'+':'−'}${Math.abs(n)}</button>`).join('')}</div>`:''}</div>`).join('')}</div>
+  ${g.mode==='y'?yblock(g,end):''}
   <div class="more">${chart(g)}
   ${g.mode==='t'&&any?`<div class="card"><span class="lab">Runden</span><div class="scroll"><table><tr><th>Nr.</th>${g.players.map((p,i)=>`<th style="--c:${cc(g,i)}">${esc(p)}</th>`).join('')}</tr>${turns(g).map((x,i)=>`<tr><td>${i+1}</td>${x.map((v,k)=>{const z=i*N+k,own=z<g.rounds.length?+g.rounds[z][k]||0:null,d=v-(own||0),q=(own===null?'':num(own))+(d?`<small>${num(d)}</small>`:'');return `<td>${own===null||g.done?q:`<button class="cb" data-a="fixt" data-v="${z}" aria-label="Zug von ${esc(g.players[k])} in Runde ${i+1} ändern">${q}</button>`}</td>`}).join('')}</tr>`).reverse().join('')}</table></div>${g.done?'':'<p><small>Tipp auf eine Zahl, um den Zug zu ändern.</small></p>'}</div>`:''}
   ${g.mode==='r'&&any?`<div class="card"><span class="lab">Runden</span><div class="scroll"><table><tr><th>Nr.</th>${g.players.map((p,i)=>`<th style="--c:${cc(g,i)}">${esc(p)}</th>`).join('')}</tr>${g.rounds.map((r,i)=>`<tr><td>${g.done?i+1:`<button data-a="edit" data-v="${i}" aria-label="Runde ${i+1} ändern">${i+1} ändern</button>`}</td>${g.players.map((_,k)=>`<td ${r[k]<0?'class="neg"':''}>${num(r[k]||0)}</td>`).join('')}</tr>`).reverse().join('')}</table></div></div>`:''}
-  </div><div class="row" style="margin-top:20px">${g.mode==='t'&&any&&!g.done?'<button data-a="undo">Letzten Zug zurück</button>':''}${any&&!g.done&&!end?'<button data-a="done">Spiel beenden</button>':''}<button class="bad" data-a="del">Spiel löschen</button></div>
+  </div><div class="row" style="margin-top:20px">${'ty'.includes(g.mode)&&any&&!g.done?'<button data-a="undo">Letzten Zug zurück</button>':''}${any&&!g.done&&!end?'<button data-a="done">Spiel beenden</button>':''}<button class="bad" data-a="del">Spiel löschen</button></div>
   <p><small id="note">${esc(note)}</small></p></div>
-  ${g.done||(end&&g.mode!=='c')?'':`<div class="foot"><div>${g.mode==='t'?`<button class="main" data-a="turn">${esc(mem(g))} ist dran</button>`:g.mode==='r'?`<button class="main" data-a="round">Runde ${g.rounds.length+1} eintragen</button>`:`<button class="main" data-a="undo" ${any?'':'disabled'}>Letzten Schritt zurück</button>`}</div></div>`}`;
+  ${g.done||(end&&g.mode!=='c')?'':`<div class="foot"><div>${'ty'.includes(g.mode)?`<button class="main" data-a="${g.mode==='y'?'yturn':'turn'}">${esc(mem(g))} ist dran</button>`:g.mode==='r'?`<button class="main" data-a="round">Runde ${g.rounds.length+1} eintragen</button>`:`<button class="main" data-a="undo" ${any?'':'disabled'}>Letzten Schritt zurück</button>`}</div></div>`}`;
 }
 function render(){clkSync();app.innerHTML=view==='new'?form():view==='players'?players():view==='stats'?stats():view==='help'?help():view==='eve'?evening():view==='backup'?backup():view==='sync'?syncV():view==='zettel'?zettel():view==='game'?game():home();clkDraw();if(view==='sync')drawQr()}
 const go=v=>{view=v;pal=-1;render();scrollTo(0,0)};
@@ -572,6 +635,7 @@ function sheet(){
   const g=games[cur];
   if(ask==='eve'){dlg.innerHTML=`<h2 style="margin-top:0">Spieleabend löschen?</h2><p>Die Spiele selbst und die Statistik bleiben erhalten.</p><div class="row"><button class="grow" data-a="close">Behalten</button><button class="bad grow" data-a="evdelyes">Löschen</button></div>`;if(!dlg.open)dlg.showModal();return}
   if(ask)dlg.innerHTML=`<h2 style="margin-top:0">Spiel löschen?</h2><p>„${esc(g.name)}“ verschwindet samt allen Punkten.</p><div class="row"><button class="grow" data-a="close">Behalten</button><button class="bad grow" data-a="delyes">Löschen</button></div>`;
+  else if(ent.y)dlg.innerHTML=ysheet(g);
   else if(ent.kind)dlg.innerHTML=wsheet(g);
   else if(ent.turn){const L=before(g),me=L.includes(g.players[ent.i]);
    dlg.innerHTML=`<div class="top" style="margin:0"><h1 style="font-size:28px">${ent.old?'Zug ändern':'Zug eintragen'}</h1><button data-a="close">Abbrechen</button></div>
@@ -585,10 +649,10 @@ function sheet(){
 }
 const close=()=>{ent=ask=null;if(dlg.open)dlg.close()};
 dlg.addEventListener('close',()=>{ent=ask=null});
-const setup=i=>{const p=PRE[i]||PRE[0];return {pre:PRE.indexOf(p),name:p.n,mode:p.mode,low:p.low,tutto:p.i==='tutto',target:String(p.target)}};
+const setup=i=>{const p=PRE[i]||PRE[0];return {pre:PRE.indexOf(p),name:p.n,mode:p.mode,low:p.low,tutto:p.i==='tutto',target:p.target?String(p.target):''}};
 const fresh=p=>({...setup(p.pre||0),players:['',''],cols:[],...p});
 const join2=a=>a.join(' & ');
-const start=d=>{const g={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:d.name,mode:d.mode,low:!!d.low,target:+d.target||0,players:d.players,cols:d.cols,tutto:!!d.tutto,fin:d.mode==='t'&&!!d.fin,clock:d.mode==='t'?+d.clock||0:0,left:[],...(d.teams?{teams:d.teams,pp:d.pp,pc:d.pc,pt:d.pt}:{}),eve:openEve()?.id||null,rounds:[],done:false,created:Date.now()};save(g);cur=g.id;go('game')};
+const start=d=>{const g={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:d.name,mode:d.mode,low:!!d.low,target:+d.target||0,players:d.players,cols:d.cols,tutto:!!d.tutto,fin:d.mode==='t'&&!!d.fin,...(d.mode==='y'?{yx:d.yx!==false}:{}),clock:d.mode==='t'?+d.clock||0:0,left:[],...(d.teams?{teams:d.teams,pp:d.pp,pc:d.pc,pt:d.pt}:{}),eve:openEve()?.id||null,rounds:[],done:false,created:Date.now()};save(g);cur=g.id;go('game')};
 function key(k){
   let s=ent.v[ent.at];
   if(k==='±'&&ent.kind)return;
@@ -599,7 +663,7 @@ function key(k){
 }
 const act={
   home:()=>go('home'),open:v=>{cur=v;go('game')},
-  new:()=>{const l=list()[0],P=l&&(l.pp?.length?l.pp:l.players),C=l&&(l.pp?.length?l.pc:l.cols);const q=l?Math.max(0,PRE.findIndex(p=>p.n===l.name)):0;draft=fresh(l?{pre:q,low:PRE[q].h==='uno'&&l.low,fin:!!l.fin,clock:l.clock||0,tm:!!l.teams,team:l.teams?[...l.pt]:undefined,players:[...P],cols:P.map((p,i)=>colOf(p)??C?.[i]??i%12)}:{});go('new')},
+  new:()=>{const l=list()[0],P=l&&(l.pp?.length?l.pp:l.players),C=l&&(l.pp?.length?l.pc:l.cols);const q=l?Math.max(0,PRE.findIndex(p=>p.n===l.name)):0;draft=fresh(l?{pre:q,yx:l.yx!==false,low:PRE[q].h==='uno'&&l.low,fin:!!l.fin,clock:l.clock||0,tm:!!l.teams,team:l.teams?[...l.pt]:undefined,players:[...P],cols:P.map((p,i)=>colOf(p)??C?.[i]??i%12)}:{});go('new')},
   tm:v=>{draft.tm=!!v;if(v)while(draft.players.length<4)draft.players.push('');render()},team:v=>{draft.team[v]=(draft.team[v]+1)%maxT(draft);render()},clock:v=>{draft.clock=+v;render()},
   ckgo:()=>{try{au??=new (window.AudioContext||webkitAudioContext)();au.resume()}catch(e){}if(!ck)return;if(ck.left<=0)ck.left=games[cur].clock*1000;ck.run=!ck.run;if(ck.run)ck.end=Date.now()+ck.left;clkDraw()},
   evnew:()=>{const id='ev-'+Date.now().toString(36);save({id,deleted:true,players:[],rounds:[],ev:{t:Date.now(),open:true,x:false}});evId=id;go('eve')},
@@ -639,7 +703,13 @@ const act={
       const teams=ids.map(k=>p.filter((_,i)=>draft.team[i]===k));return start({...draft,target:t,teams,players:teams.map(join2),cols:ids.map(k=>draft.cols[draft.team.indexOf(k)]),pp:p,pc:[...draft.cols],pt:[...draft.team]})}
     start({...draft,teams:null,target:t,players:p})},
   tap:v=>{const g=games[cur],[i,n]=v.split(',').map(Number),r=g.players.map(()=>0);r[i]=n;g.rounds.push(r);save(g);render()},
-  undo:()=>{const g=games[cur];g.rounds.pop();if(!hit(g))g.on=false;save(g);render()},
+  undo:()=>{const g=games[cur];g.rounds.pop();if(g.left?.length>g.rounds.length)g.left.length=g.rounds.length;if(!hit(g))g.on=false;save(g);render()},
+  yx:v=>{draft.yx=!!v;render()},
+  yturn:()=>{ent={y:true,idx:games[cur].rounds.length,d:[],cat:null};sheet()},
+  yedit:v=>{const q=games[cur].left[v];ent={y:true,old:true,idx:+v,d:q.v.slice(3,8).filter(x=>x>0&&x<7),cat:q.v[0]};sheet()},
+  dadd:v=>{if(ent.d.length<5)ent.d.push(+v);sheet()},drem:v=>{ent.d.splice(v,1);sheet()},
+  ycat:v=>{const g=games[cur],n=g.players.length,i=ent.idx%n,{o,x}=yopts(g,ycard(g,i,ent.idx),ent.d),c=o[v];if(!c?.ok||c.p===null)return;
+    g.left??=[];g.rounds[ent.idx]=g.players.map((_,k)=>k===i?c.p+100*x:0);g.left[ent.idx]={w:i,v:[+v,c.p,x,...ent.d]};if(!hit(g))g.on=false;save(g);close();render()},
   turn:()=>{ent={turn:true,i:turn(games[cur]),at:0,v:['']};sheet()},
   fixt:v=>{const g=games[cur],i=v%g.players.length,x=g.rounds[v];ent={turn:true,old:true,idx:+v,i,at:0,pm:x.some((n,k)=>k!==i&&n<0),v:[String(+x[i]||'')]};sheet()},
   plus:v=>{ent.v[0]=String((parseInt(ent.v[0],10)||0)+ +v);sheet()},
@@ -679,7 +749,7 @@ const keep=e=>{const n=e.value.trim();
 document.addEventListener('change',e=>{if(e.target.matches('#f-new,[data-p]'))keep(e.target)});
 document.addEventListener('visibilitychange',()=>{const e=document.activeElement;if(document.hidden&&e?.matches('#f-new,[data-p]'))keep(e)});
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='joinf'){const c=codeIn($('f-link').value);if(!c)return $('lerr').textContent='Das ist kein Familien-Link.';if(c===code)return $('lerr').textContent='Mit dieser Tafel bist du schon verbunden.';invite=c;return go('sync')}const n=$('f-new').value.trim();if(!n)return;setPl(n,colOf(n)??free(roster().map(p=>p.c)));render();$('f-new').focus()});
-document.addEventListener('keydown',e=>{if(!ent)return;const k=e.key==='Backspace'?'del':e.key==='-'?'±':/^\d$/.test(e.key)?e.key:'';if(k){e.preventDefault();act.key(k)}});
+document.addEventListener('keydown',e=>{if(!ent)return;if(ent.y){if(/^[1-6]$/.test(e.key))act.dadd(e.key);else if(e.key==='Backspace'){e.preventDefault();act.drem(-1)}return}const k=e.key==='Backspace'?'del':e.key==='-'?'±':/^\d$/.test(e.key)?e.key:'';if(k){e.preventDefault();act.key(k)}});
 takeHash();addEventListener('hashchange',()=>{if(takeHash())render()});
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({evId,ret,hTab,view,cur,draft,ent,zet,tab,nw:$('f-new')?.value}));
