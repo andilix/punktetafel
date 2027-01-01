@@ -338,7 +338,7 @@ function home(){
   ${on.length?'<h2>Läuft gerade</h2><div class="gl">'+on.map(item).join('')+'</div>':''}
   ${off.length?'<h2>Beendet</h2><div class="gl">'+off.map(item).join('')+'</div>':''}
   ${eves().some(e=>!e.ev.open)?'<h2>Spieleabende</h2><div class="gl">'+eves().filter(e=>!e.ev.open).map(e=>{const k=rank(e);return `<button class="game" data-a="eve" data-v="${esc(e.id)}">${NIGHT}<span class="grow"><b>${day(e.ev.t)}</b><small>${k.length?'Tagessieg: '+esc(join(k.filter(x=>x.pl===1).map(x=>x.p))):'Ohne beendetes Spiel'}</small></span></button>`}).join('')+'</div>':''}
-  <p><small id="note">${esc(note)}</small></p><p><small>Stand: 01.01.2027, 22:32</small></p>
+  <p><small id="note">${esc(note)}</small></p><p><small>Stand: 01.01.2027, 22:35</small></p>
   <div class="foot"><div><button class="main" data-a="new">Neues Spiel</button></div></div>`;
 }
 function players(){
@@ -551,7 +551,7 @@ const helpSkip=(c,ol)=>`<div class="sl">${c('Ziel','<p>Leere als Erster deinen S
 function help(){
   const c=(t,b)=>`<div class="card"><span class="lab">${t}</span>${b}</div>`,ol=a=>`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
   return `<div class="top">${back.replace('"home"','"hback"')}<h1>Anleitung</h1></div><div class="tabs">${PRE.map(p=>press('ht',p.h||'',hTab===(p.h||''),p.n)).join('')}${press('ht','app',hTab==='app','Die App')}</div>
-  ${hTab==='uno'?helpUno(c,ol):hTab==='skip'?helpSkip(c,ol):hTab==='yah'?helpYah(c,ol):hTab==='clue'?helpClue(c,ol):hTab==='jass'?helpJass(c,ol):hTab?`<div class="sl">${c('Spiel starten',ol(['Tipp auf „Neues Spiel“ und trag die Namen in Sitzreihenfolge ein. Gespeicherte Spieler tippst du nur an.','Tipp auf eine Figur, um die Farbe zu wählen.','Lege fest, wer beginnt: mit dem Pfeil nach oben schieben oder auslosen.','Wähle, bei wie vielen Punkten Schluss ist und ob ihr die Runde fertig spielt.']))}
+  ${hTab==='uno'?helpUno(c,ol):hTab==='skip'?helpSkip(c,ol):hTab==='yah'?helpYah(c,ol):hTab==='clue'?helpClue(c,ol):hTab==='jass'?helpJass(c,ol):hTab?`<div class="sl">${c('Spiel starten',ol(['Tipp auf „Neues Spiel“ und trag die Namen in Sitzreihenfolge ein. Gespeicherte Spieler tippst du nur an.','Tipp auf eine Figur, um die Farbe zu wählen.','Lege fest, wer beginnt: mit dem Pfeil nach oben schieben oder auslosen.','Wähle, bei wie vielen Punkten Schluss ist und ob ihr die Runde fertig spielt.','Solange das Spiel offen ist, bleibt der Bildschirm an. Nach 30 Minuten ohne Tipp geht er wieder normal aus.']))}
   ${c('Punkte eintragen',ol(['Unten steht, wer dran ist. Tipp darauf.','Zähl die Punkte mit den Schnelltasten zusammen oder tipp sie ein.','„Mal 2“ verdoppelt die Zahl, die gerade dasteht.','„Plus/Minus“ trägt 1000 Punkte ein und zieht sie dem Führenden ab.','„Null oder Stop“ beendet den Zug ohne Punkte.']))}
   ${c('Yatzee','<p>Tipp auf „… ist dran“ und dann auf deine fünf Würfel. Die App zeigt bei jedem freien Feld, wie viele Punkte es bringt. Tipp auf das Feld, fertig. Bonus und Summen rechnet sie selbst.</p><p>Jeder hat seinen Zettel mit sechs Runden. Tipp oben auf einen Spieler, um seinen Zettel zu sehen. Jede Runde zählt in der Statistik als ein Spiel.</p>')}
   ${c('Cluedo','<p>Jeder nimmt am besten sein eigenes Handy und verbindet es unter „Geräte“. Das Spiel sehen dann alle, den Notizzettel nur du. Unten auf „Anklage erheben“ trägst du ein, ob der Fall gelöst ist.</p>')}
@@ -813,7 +813,14 @@ function game(){
   <p><small id="note">${esc(note)}</small></p></div>
   ${g.done||(end&&g.mode!=='c')?'':`<div class="foot"><div>${'ty'.includes(g.mode)?`<button class="main" data-a="${g.mode==='y'?'yturn':'turn'}">${esc(mem(g))} ist dran</button>`:g.mode==='r'?`<button class="main" data-a="round">Runde ${g.rounds.length+1} eintragen</button>`:`<button class="main" data-a="undo" ${any?'':'disabled'}>Letzten Schritt zurück</button>`}</div></div>`}`;
 }
-function render(){clkSync();app.innerHTML=view==='new'?form():view==='players'?players():view==='stats'?stats():view==='help'?help():view==='eve'?evening():view==='backup'?backup():view==='sync'?syncV():view==='zettel'?zettel():view==='game'?game():home();clkDraw();if(view==='sync')drawQr()}
+/* Bildschirm bleibt an, solange ein laufendes Spiel offen ist; nach 30 Minuten ohne Tipp darf er wieder ausgehen */
+let wl=null,wlAsk=false,wlT=Date.now();
+const wake=()=>{const g=games[cur],on=(view==='game'||view==='help'&&ret==='game')&&g&&!g.done&&!g.deleted&&!document.hidden&&Date.now()-wlT<18e5;
+  if(!on){wl?.release().catch(()=>{});wl=null;return}
+  if(wl||wlAsk||!navigator.wakeLock)return;
+  wlAsk=true;navigator.wakeLock.request('screen').then(l=>{wlAsk=false;wl=l;l.addEventListener('release',()=>{if(wl===l)wl=null});wake()},()=>{wlAsk=false})};
+addEventListener('pointerdown',()=>{wlT=Date.now();wake()},true);document.addEventListener('visibilitychange',()=>{if(!document.hidden)wlT=Date.now();wake()});setInterval(wake,6e4);
+function render(){wake();clkSync();app.innerHTML=view==='new'?form():view==='players'?players():view==='stats'?stats():view==='help'?help():view==='eve'?evening():view==='backup'?backup():view==='sync'?syncV():view==='zettel'?zettel():view==='game'?game():home();clkDraw();if(view==='sync')drawQr()}
 let ysel=null;
 const go=v=>{view=v;nzOn=false;pal=-1;ysel=null;render();scrollTo(0,0)};
 
