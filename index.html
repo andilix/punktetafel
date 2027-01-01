@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Punktetafel</title>
-<meta name="description" content="Punktezähler für Cluedo Harry Potter, Skip-Bo, Tutto, UNO und Yatzee, bunt gestaltet mit Spielfiguren, Karten und Würfeln auf petrolfarbenem Grund. Man trägt Züge oder Runden ein, merkt sich Spieler mit eigenen Farben, sieht Statistiken je Spiel und gesamt und speichert leere Spielezettel als PDF zum Ausdrucken. Auch: Spielstand, Scoreboard, score keeper.">
+<meta name="description" content="Punktezähler für Cluedo Harry Potter, Jassen, Skip-Bo, Tutto, UNO und Yatzee, bunt gestaltet mit Spielfiguren, Karten und Würfeln auf petrolfarbenem Grund. Man trägt Züge oder Runden ein, merkt sich Spieler mit eigenen Farben, sieht Statistiken je Spiel und gesamt und speichert leere Spielezettel als PDF zum Ausdrucken. Auch: Spielstand, Scoreboard, score keeper.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d4650"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
@@ -112,6 +112,12 @@ input[type=file]{padding:10px}
 .found{display:grid;gap:6px;margin:8px 4px 4px;font-weight:700}.found span{display:flex;gap:8px}.found i{font-style:normal;color:#7a2436;min-width:66px}
 select{width:100%;min-height:50px;font:inherit;color:inherit;border:2px solid var(--line);border-radius:12px;background:#fff;padding:8px 10px;margin-bottom:8px}
 .pl.gone{opacity:.55}
+.jt{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:12px 0}.jt button{display:grid;justify-items:center;gap:2px;padding:6px 0 5px;background:#f3e6cb;border-radius:12px;font:600 13px/1.1 Nunito,sans-serif;letter-spacing:-.4px}.jt svg{width:28px}.jt button[aria-pressed=true]{background:var(--sun)}
+.jc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.jc>div{display:grid;gap:7px;align-content:start}.jc button:not(.jb){padding-left:4px;padding-right:4px;background:#f3e6cb}.jc button[aria-pressed=true]:not(.jb),dialog .jl button[aria-pressed=true]{background:var(--sun)!important}
+.jb{background:var(--c)!important;color:var(--t);display:grid;justify-items:center;padding:8px 6px;opacity:.8}.jb span{font:600 16px/1.15 var(--hand);overflow-wrap:anywhere}.jb b{font:700 40px/1 var(--hand)}.jb[aria-pressed=true]{opacity:1;outline:4px solid var(--sun);outline-offset:1px}
+.jl{margin:12px 0}.jl .lab{margin-bottom:6px}.jl button{background:#f3e6cb}.jw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}.jw button{padding:4px 0;font:600 16px var(--hand)}
+.jta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:#1b2021;border:9px solid #c98f4e;border-radius:16px;margin:14px 0;box-shadow:0 6px 0 #0003}.jta svg{width:100%;height:auto}.jta svg:nth-child(even){border-left:2px solid #e5533f}
+td:first-child button svg{width:20px;display:inline-block;vertical-align:-5px;margin-left:5px}
 .ds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 0;background:#6a3fa0;border-radius:16px;padding:8px 12px}.ds button{background:none;box-shadow:none;padding:2px;min-height:50px;display:grid;place-items:center}.ds svg{width:46px}.ds i{width:42px;height:42px;border:2px dashed #ffffff80;border-radius:10px}
 .yc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;grid-auto-flow:column;grid-template-rows:repeat(9,auto)}.yc button:nth-child(n+7){grid-column:2}dialog .split{margin-top:10px}.yc button{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 12px;background:#f3e6cb;font-weight:700;text-align:left}.yc b{font:600 21px var(--hand)}.yc .g{background:#bfe6c9}.yc .cur{outline:3px solid #0d7c8c}.yc button[disabled]{opacity:.35;box-shadow:none}
 .qr{display:block;width:min(240px,100%);margin:14px auto;background:#fff;border-radius:14px;padding:12px}.qr svg{width:100%;height:auto}
@@ -162,9 +168,20 @@ dialog .top button{background:#f3e6cb}
 const $=i=>document.getElementById(i),app=$('app'),dlg=$('dlg'),KEY='punktetafel1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=n=>String(n).replace('-','−');
-const PRE=[{n:'Tutto',i:'tutto',mode:'t',low:false,target:6000},{n:'UNO',i:'farb',mode:'r',low:false,target:500,h:'uno'},{n:'Skip-Bo',i:'skip',mode:'r',low:false,target:500,h:'skip'},{n:'Yatzee',i:'yah',mode:'y',low:false,target:0,h:'yah'},{n:'Cluedo Harry Potter',i:'clue',mode:'q',low:false,target:0,h:'clue'}].sort((a,b)=>a.n.localeCompare(b.n,'de')); /* nur gewünschte Spiele */
+const PRE=[{n:'Tutto',i:'tutto',mode:'t',low:false,target:6000},{n:'UNO',i:'farb',mode:'r',low:false,target:500,h:'uno'},{n:'Skip-Bo',i:'skip',mode:'r',low:false,target:500,h:'skip'},{n:'Yatzee',i:'yah',mode:'y',low:false,target:0,h:'yah'},{n:'Cluedo Harry Potter',i:'clue',mode:'q',low:false,target:0,h:'clue'},{n:'Jassen',i:'jass',mode:'r',low:false,target:1000,h:'jass'}].sort((a,b)=>a.n.localeCompare(b.n,'de')); /* nur gewünschte Spiele */
 /* Spiele, bei denen der Rundensieger alle Punkte bekommt */
-const kind=g=>g.mode!=='r'||g.low?'':{uno:'uno','skip-bo':'skip'}[String(g.name).toLowerCase()]||'';
+const kind=g=>g.mode!=='r'||g.low?'':String(g.name).toLowerCase()==='jassen'?(g.players.length<5?'jass':''):{uno:'uno','skip-bo':'skip'}[String(g.name).toLowerCase()]||'';
+/* Jassen: g.left[Runde].v = [Ansage+1, Stichpunkte 0, Matsch von+1, Weis von+1, Weispunkte, Stöck von+1, Stichpunkte 1, 2, 3] */
+const JA=[['Eichel','<path d="M16 5c6 0 9 3 9 7H7c0-4 3-7 9-7z" fill="#7a4a1e"/><path d="M8.500 13h15c0 8-4 14-7.500 15-3.500-1-7.500-7-7.500-15z" fill="#c98f4e"/><path d="M16 5V2" stroke="#7a4a1e" stroke-width="2.500" stroke-linecap="round"/>'],
+ ['Laub','<path d="M16 3c8 6 11 11 9 16-2 4-6 4-9 2-3 2-7 2-9-2-2-5 1-10 9-16z" fill="#2c8550"/><path d="M16 9v20" stroke="#1f6a3d" stroke-width="2.200" stroke-linecap="round"/>'],
+ ['Herz','<path d="M16 28C2 19 4 6 11 6c3 0 5 3 5 4 0-1 2-4 5-4 7 0 9 13-5 22z" fill="#d63f2b"/>'],
+ ['Schelle','<circle cx="16" cy="17" r="11.500" fill="#ffc53d" stroke="#b36b00" stroke-width="1.800"/><path d="M5 17h22M16 17v6" stroke="#b36b00" stroke-width="2.200"/><circle cx="16" cy="23" r="2.200" fill="#b36b00"/><path d="M13 5.500a3 3 0 0 1 6 0" fill="none" stroke="#b36b00" stroke-width="2"/>'],
+ ['Bock','<path d="M16 4v22M7 17l9 10 9-10" fill="none" stroke="#2268c8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'],
+ ['Geiß','<path d="M16 28V6M7 15l9-10 9 10" fill="none" stroke="#7a49b3" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'],
+ ['Slalom','<path d="M5 9l7 14 8-14 7 14" fill="none" stroke="#b85a0b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>']];
+const jic=i=>`<svg viewBox="0 0 32 32" aria-hidden="true">${JA[i][1]}</svg>`;
+const jp=(v,i)=>v[i?i+5:1]||0;
+const jrow=(v,n)=>Array.from({length:n},(_,i)=>{const [,,m,w,wp,st]=v;return (m?(m-1===i?257:0):jp(v,i))+(w-1===i&&(!m||m-1===i)?wp:0)+(st-1===i?20:0)});
 const OLD={'cluedo harry potter':'clue',yatzee:'yah','skip-bo':'skip',tutto:'tutto',jassen:'jass',uno:'farb',skyjo:'grid','6 nimmt!':'six','rommé':'run',wizard:'hat','tischfußball':'foos',tischtennis:'bat'};
 let games={},view='home',cur=null,draft=null,ent=null,ask=null,db=null,ready=false,note='',zet={g:0,n:4,r:6,names:[],rules:true},tab='',yr='',du=[],ret='home',hTab='',evId=null,pal=-1,dl=null;
 try{games=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -241,7 +258,7 @@ function yopts(g,m,d){
 }
 const tot=g=>g.players.map((_,i)=>(g.mode==='q'?g.hp0||0:0)+g.rounds.reduce((a,r)=>a+(+r[i]||0),0)+(g.mode==='y'&&yup(ycard(g,i))>62?35:0));
 const best=(g,t=tot(g))=>g.low?Math.min(...t):Math.max(...t);
-const lead=g=>{if(g.mode==='q'&&g.won==null)return[];if(g.won!=null)return[g.players[g.won]];const t=tot(g),b=best(g,t);return g.players.filter((_,i)=>t[i]===b)};
+const lead=g=>{if(g.first!=null)return[g.players[g.first]];if(g.mode==='q'&&g.won==null)return[];if(g.won!=null)return[g.players[g.won]];const t=tot(g),b=best(g,t);return g.players.filter((_,i)=>t[i]===b)};
 const turn=g=>g.rounds.length%g.players.length,turns=g=>{const o=[],n=g.players.length;g.rounds.forEach((x,i)=>{const k=i/n|0;o[k]=(o[k]||x.map(()=>0)).map((v,j)=>v+(+x[j]||0))});return o};
 const last=g=>g.fin&&g.rounds.length%g.players.length>0&&tot(g).some(x=>x>=g.target);
 const hit=g=>g.mode==='y'?g.rounds.length>=CATS(g).length*g.players.length:!(g.fin&&g.rounds.length%g.players.length)&&g.target&&g.rounds.length&&tot(g).some(x=>x>=g.target);
@@ -321,7 +338,7 @@ function home(){
   ${on.length?'<h2>Läuft gerade</h2><div class="gl">'+on.map(item).join('')+'</div>':''}
   ${off.length?'<h2>Beendet</h2><div class="gl">'+off.map(item).join('')+'</div>':''}
   ${eves().some(e=>!e.ev.open)?'<h2>Spieleabende</h2><div class="gl">'+eves().filter(e=>!e.ev.open).map(e=>{const k=rank(e);return `<button class="game" data-a="eve" data-v="${esc(e.id)}">${NIGHT}<span class="grow"><b>${day(e.ev.t)}</b><small>${k.length?'Tagessieg: '+esc(join(k.filter(x=>x.pl===1).map(x=>x.p))):'Ohne beendetes Spiel'}</small></span></button>`}).join('')+'</div>':''}
-  <p><small id="note">${esc(note)}</small></p><p><small>Stand: 01.01.2027, 17:45</small></p>
+  <p><small id="note">${esc(note)}</small></p><p><small>Stand: 01.01.2027, 22:32</small></p>
   <div class="foot"><div><button class="main" data-a="new">Neues Spiel</button></div></div>`;
 }
 function players(){
@@ -334,7 +351,7 @@ const NIGHT='<svg viewBox="0 0 60 60" style="width:54px;flex:none" aria-hidden="
 const evGames=e=>list().filter(g=>g.eve===e.id);
 /* Abendpunkte: einer für jeden Gegner (oder jedes Team), der schlechter abschneidet */
 function rank(e){
-  const m={};evGames(e).filter(g=>g.done).forEach(g=>{const t=tot(g),w=lead(g),val=i=>g.won===i?1e12:g.mode==='q'?0:(g.low?-1:1)*t[i];
+  const m={};evGames(e).filter(g=>g.done).forEach(g=>{const t=tot(g),w=lead(g),val=i=>g.won===i||g.first===i?1e12:g.mode==='q'?0:(g.low?-1:1)*t[i];
     g.players.forEach((T,i)=>people(g,i).forEach(p=>{const x=m[p.toLowerCase()]??={p,c:colOf(p)??g.cols?.[i]??0,pts:0,w:0,n:0};x.n++;if(w.includes(T))x.w++;x.pts+=g.players.filter((_,j)=>val(j)<val(i)).length}))});
   const l=Object.values(m).sort((a,b)=>b.pts-a.pts||b.w-a.w||a.p.localeCompare(b.p,'de'));
   l.forEach(x=>x.pl=1+l.filter(y=>y.pts>x.pts||(y.pts===x.pts&&y.w>x.w)).length);return l;
@@ -388,6 +405,8 @@ function clean(id,o,live){
   if(Array.isArray(o.left))g.left=g.rounds.map((_,i)=>{const q=o.left[i];return q&&Array.isArray(q.v)?{w:Math.min(n-1,Math.max(0,I(q.w))),v:q.v.slice(0,12).map(I)}:null});
   if(g.mode==='q'){g.ed=o.ed==='w'?'w':'h';g.hp0=I(o.hp0);g.out=AR(o.out).map(I).filter(i=>i>=0&&i<n);if(Array.isArray(o.sol)&&o.sol.length===3)g.sol=o.sol.map((x,k)=>Math.max(-1,Math.min([5,5,8][k],I(x))))}
   if(Array.isArray(o.cols))g.cols=p.map((_,i)=>ci(o.cols[i]));
+  if(o.weli!=null&&I(o.weli)>=0&&I(o.weli)<4)g.weli=I(o.weli);
+  if(o.first!=null&&I(o.first)>=0&&I(o.first)<n)g.first=I(o.first);
   if(o.won!=null&&I(o.won)>=0&&I(o.won)<n)g.won=I(o.won);
   if(Array.isArray(o.teams)&&o.teams.length===n&&o.teams.every(t=>AR(t).length)){g.teams=o.teams.map(t=>t.map(x=>S(x,20)));g.pp=AR(o.pp).map(x=>S(x,20));g.pc=AR(o.pc).map(ci);g.pt=AR(o.pt).map(I)}
   return g;
@@ -413,11 +432,11 @@ const SAND='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h16c0 7-5 9
 function calc(gs){
   const m={};
   [...gs].sort((a,b)=>a.created-b.created).forEach(g=>{const t=tot(g),w=lead(g),n=g.players.length;g.players.forEach((T,i)=>people(g,i).forEach(p=>{
-    const x=m[p.toLowerCase()]??={n:0,w:0,sum:0,hi:null,run:0,max:0,zug:0,z:0,nul:0,kl:0,rn:0,rw:0,rb:0,yz:0,yb:0,yn:0,qn:0,fa:0,by:{}};
+    const x=m[p.toLowerCase()]??={n:0,w:0,sum:0,hi:null,run:0,max:0,zug:0,z:0,nul:0,kl:0,rn:0,rw:0,rb:0,yz:0,yb:0,yn:0,qn:0,fa:0,jn:0,ma:0,by:{}};
     x.p=p;x.c=colOf(p)??g.cols?.[i]??i%12;x.n++;x.sum+=t[i];x.hi=x.hi===null?t[i]:g.low?Math.min(x.hi,t[i]):Math.max(x.hi,t[i]);
     const b=x.by[g.name]??=[0,0];b[1]++;if(g.won===i&&g.mode==='t')x.kl++;if(g.mode==='q'){x.qn++;if(g.out?.includes(i))x.fa++}
     if(w.includes(T)){x.w++;b[0]++;x.max=Math.max(x.max,++x.run)}else x.run=0;
-    if(kind(g))g.rounds.forEach((r,k)=>{const v=+r[i]||0;x.rn++;if(v||g.left?.[k]?.w===i)x.rw++;x.rb=Math.max(x.rb,v)});
+    if(kind(g))g.rounds.forEach((r,k)=>{const v=+r[i]||0;x.rn++;if(kind(g)==='jass'?g.left?.[k]?.w===i:v||g.left?.[k]?.w===i)x.rw++;if(kind(g)==='jass'){x.jn++;if(g.left?.[k]?.v[2]===i+1)x.ma++}x.rb=Math.max(x.rb,v)});
     if(g.mode==='y'){x.yn++;if(yup(ycard(g,i))>62)x.yb++;g.rounds.forEach((_,k)=>{const q=g.left?.[k];if(q&&k%n===i&&mem(g,k)===p&&((q.v[0]===11&&q.v[1]===50)||q.v[2]))x.yz++})}
     if(g.mode==='t')g.rounds.forEach((r,k)=>{if(k%n!==i||mem(g,k)!==p||(g.won!=null&&k===g.rounds.length-1))return;const v=+r[i]||0;x.z++;if(!v)x.nul++;x.zug=Math.max(x.zug,v)})}))});
   return Object.values(m).sort((a,b)=>b.w-a.w||b.w/b.n-a.w/a.n||a.p.localeCompare(b.p,'de'));
@@ -427,6 +446,7 @@ const medal=(c,p)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 34l
 const AW={
  zug:medal('#ffc53d','<path d="M35 11L21 30h9l-2 13 15-20h-9z" fill="#e8503a"/>'),
  serie:medal('#e8503a','<path d="M32 11c2 7 11 10 11 19a11 11 0 0 1-22 0c0-5 3-7 4-11 3 1 4 3 4 5 3-3 4-8 3-13z" fill="#ff8a00"/><path d="M32 27c1 3 5 5 5 9a5 5 0 0 1-10 0c0-4 4-5 5-9z" fill="#ffd400"/>'),
+ matsch:medal('#2c8550','<rect x="23" y="13" width="18" height="27" rx="3" fill="#fff" stroke="#1f6a3d" stroke-width="1.500"/><path d="M32 35c-8-5-7-13-3-13 2 0 3 2 3 2s1-2 3-2c4 0 5 8-3 13z" fill="#d63f2b"/>'),
  krone:medal('#7a49b3','<path d="M18 21l7 7 7-12 7 12 7-7-3 18H21z" fill="#ffc53d" stroke="#c98a0c" stroke-width="1.500" stroke-linejoin="round"/><circle cx="32" cy="33" r="2.500" fill="#e8503a"/>'),
  klee:medal('#8fd14f','<g fill="#2c8550"><circle cx="26.500" cy="21.500" r="6.500"/><circle cx="37.500" cy="21.500" r="6.500"/><circle cx="26.500" cy="31.500" r="6.500"/><circle cx="37.500" cy="31.500" r="6.500"/></g><path d="M32 27c0 7 2 11 6 14" stroke="#1f6a3d" stroke-width="3" fill="none" stroke-linecap="round"/>'),
  pech:medal('#5b5f6b','<path d="M21 31a6 6 0 0 1 1-12 9 9 0 0 1 17-1 6.500 6.500 0 0 1 3 13z" fill="#7d8794"/><path d="M25 35l-2 6M32 35l-2 6M39 35l-2 6" stroke="#2268c8" stroke-width="3" stroke-linecap="round"/>'),
@@ -434,10 +454,11 @@ const AW={
  stamm:medal('#ff8a00','<path d="M20 17h17v20a4 4 0 0 1-4 4h-9a4 4 0 0 1-4-4z" fill="#ffc53d"/><path d="M37 21h4a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-4" fill="none" stroke="#c98a0c" stroke-width="3.500"/><path d="M18 17a5 5 0 0 1 6-5 6 6 0 0 1 10 1 4 4 0 0 1 5 4z" fill="#fff" stroke="#d9c69f"/>')};
 function awards(l,dec){
   const top=k=>{const m=Math.max(0,...l.map(x=>x[k]));return m?[l.filter(x=>x[k]===m).map(x=>x.p),m]:null},hs=Math.max(0,...l.map(x=>x.hi));
-  const se=top('max'),z=top('zug'),kl=top('kl'),pe=top('nul'),st=top('n'),rb=top('rb'),yz=top('yz'),wi=top('w'),fa=top('fa'),CLU=tab==='Cluedo Harry Potter',yb=top('yb'),rw=top('rw'),zk=(n,a,b)=>dec(n)+' '+(n===1?a:b);
+  const se=top('max'),z=top('zug'),kl=top('kl'),pe=top('nul'),st=top('n'),rb=top('rb'),yz=top('yz'),ma=top('ma'),wi=top('w'),fa=top('fa'),CLU=tab==='Cluedo Harry Potter',yb=top('yb'),rw=top('rw'),zk=(n,a,b)=>dec(n)+' '+(n===1?a:b);
   return [['serie','Drei in Folge',se&&se[1]>2?[se[0],se[1]+' Siege am Stück']:null,'Gewinne dreimal hintereinander'],
    ...(CLU?[['zug','Meisterdetektiv',wi&&[wi[0],zk(wi[1],'Fall','Fälle')+' gelöst'],'Löse den ersten Fall'],['pech','Vorschnell',fa&&[fa[0],zk(fa[1],'falsche Anklage','falsche Anklagen')],'Noch keine falsche Anklage']]:tab==='Yatzee'?[['zug','Würfelglück',yz&&[yz[0],zk(yz[1],'Yatzee','Yatzees')],'Würfle einen Yatzee'],['krone','Bonusjäger',yb&&[yb[0],yb[1]+' mal den Bonus geholt'],'Schaff oben 63 Punkte']]:tab&&tab!=='Tutto'?[['zug','Beste Runde',rb&&[rb[0],dec(rb[1])+' Punkte'],'Gewinne eine Runde'],['krone','Rundenkönig',rw&&[rw[0],zk(rw[1],'Runde','Runden')+' gewonnen'],'Gewinne die meisten Runden']]:[['zug','Bester Zug',z&&[z[0],dec(z[1])+' Punkte'],'Hol Punkte bei Tutto']]),
    ...(tab==='Tutto'||!tab?[['klee','Glückskleeblatt',kl&&[kl[0],zk(kl[1],'Sieg','Siege')+' mit Kleeblatt'],'Gewinne mit der Kleeblatt-Karte']]:[]),
+   ...(tab==='Jassen'?[['matsch','Matschkönig',ma&&[ma[0],ma[1]+' mal Matsch'],'Mach alle neun Stiche']]:[]),
    ...(tab&&tab!=='Tutto'||CLU?[]:[['pech','Pechvogel',pe&&[pe[0],zk(pe[1],'Zug','Züge')+' ohne Punkte'],'Zum Glück noch niemand']]),
    ...(tab&&!CLU?[['hoch','Gipfelstürmer',hs&&!l.low?[l.filter(x=>x.hi===hs).map(x=>x.p),dec(hs)+' Punkte am Ende']:null,'Höchster Endstand']]:[]),
    ['stamm','Stammgast',st&&[st[0],zk(st[1],'Spiel','Spiele')+' gespielt'],'Spiel am meisten mit']]
@@ -447,7 +468,7 @@ function duel(gs,l){
   const keys=l.map(x=>x.p.toLowerCase());du=du.filter(k=>keys.includes(k));keys.forEach(k=>{if(du.length<2&&!du.includes(k))du.push(k)});
   const [A,B]=du.map(k=>l[keys.indexOf(k)]);let a=0,b=0,e=0;
   gs.forEach(g=>{const q=g.players.map((_,i)=>people(g,i).map(p=>p.toLowerCase())),i=q.findIndex(x=>x.includes(du[0])),j=q.findIndex(x=>x.includes(du[1]));if(i<0||j<0||i===j)return;const t=tot(g);
-    const d=g.won===i?1:g.won===j?-1:g.mode==='q'?0:(t[i]-t[j])*(g.low?-1:1);d>0?a++:d<0?b++:e++});
+    const d=g.won===i||g.first===i?1:g.won===j||g.first===j?-1:g.mode==='q'?0:(t[i]-t[j])*(g.low?-1:1);d>0?a++:d<0?b++:e++});
   const n=a+b+e;
   return `<div class="card"><span class="lab">Direkter Vergleich</span>${l.length>2?`<div class="row">${l.map(x=>`<button class="chip" data-a="duel" data-v="${esc(x.p.toLowerCase())}" aria-pressed="${du.includes(x.p.toLowerCase())}">${mee(COL[x.c],'')}${esc(x.p)}</button>`).join('')}</div>`:''}
   <div class="duel"><span>${mee(COL[A.c],'')}${esc(A.p)}</span><b>${a} : ${b}</b><span>${mee(COL[B.c],'')}${esc(B.p)}</span></div>
@@ -459,6 +480,9 @@ function champs(all){
   return `<div class="card"><span class="lab">Jahressieger</span>${ys.map(y=>{const l=calc(all.filter(g=>year(g)===y)),w=l.filter(x=>x.w===l[0].w);
     return `<div class="name" style="margin:10px 0 0">${mee(COL[w[0].c],'')}<span class="pname">${esc(join(w.map(x=>x.p)))}<small style="display:block;font:600 14px Nunito,sans-serif">${l[0].w} ${l[0].w===1?'Sieg':'Siege'}${y===now?', Jahr läuft noch':''}</small></span><b style="font:700 24px var(--hand)">${y}</b></div>`}).join('')}</div>`;
 }
+/* welche Ansage wie oft */
+function trumps(gs){const n=JA.map(()=>0);if(tab==='Jassen')gs.forEach(g=>g.left?.forEach(q=>{if(q?.v[0])n[q.v[0]-1]++}));const m=Math.max(...n);if(!m)return'';
+  return `<h2>Ansagen</h2><div class="card">${n.map((c,i)=>`<div class="stat" style="grid-template-columns:28px 4.500em minmax(0,1fr) auto">${jic(i)}<span>${JA[i][0]}</span><div><i style="width:${c/m*100}%"></i></div><span>${c}</span></div>`).join('')}</div>`}
 /* wer, womit, wo am häufigsten */
 function culprit(gs){const q=gs.filter(g=>g.mode==='q'&&g.sol?.some(x=>x>=0));if(!q.length||!tab)return'';
   return `<h2>Gelöste Fälle</h2><div class="card"><dl style="margin:0">${CG.map((t,k)=>{const m={};q.forEach(g=>{const n=edi(g).c[k][g.sol[k]];if(n)m[n]=(m[n]||0)+1});const e=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return e?`<div><dt>${['Häufigster Täter','Häufigstes Mittel','Häufigster Ort'][k]}</dt><dd>${e[0]} (${e[1]})</dd></div>`:''}).join('')}</dl></div>`}
@@ -472,9 +496,9 @@ function stats(){
   ${ys.length?`<div class="tabs">${press('yr','',!yr,'Alle Jahre')}${ys.map(y=>press('yr',y,+yr===y,y)).join('')}</div>`:''}
   ${l.length?`<h2>${gs.length} ${gs.length===1?'Spiel':'Spiele'} beendet</h2><div class="sl">
   ${l.map(x=>`<div class="card st" style="--c:${COL[x.c]}"><h3>${mee(COL[x.c],'')}<span>${esc(x.p)}</span><b>${x.w}</b><small>${x.w===1?'Sieg':'Siege'}</small></h3><div class="q"><i style="width:${x.w/x.n*100}%"></i></div>
-   <dl>${f('Gespielt',x.n)}${f('Gewonnen',pc(x.w,x.n))}${f('Längste Serie',x.max)}${tab&&x.qn?f('Gelöste Fälle',x.w)+f('Falsche Anklagen',x.fa):tab?f('Schnitt pro Spiel',dec(x.sum/x.n))+f('Bester Endstand',dec(x.hi))+(x.z?f('Bester Zug',dec(x.zug))+f('Züge ohne Punkte',pc(x.nul,x.z)):'')+(x.rn?f('Gewonnene Runden',x.rw+' von '+x.rn)+f('Beste Runde',dec(x.rb)):'')+(x.yn?f('Yatzees',x.yz)+f('Bonus oben',x.yb+' von '+x.yn):''):(Object.keys(x.by).length>1?Object.entries(x.by).map(([n,b])=>f(esc(n),b[0]+' von '+b[1])).join(''):'')}</dl></div>`).join('')}</div>
+   <dl>${f('Gespielt',x.n)}${f('Gewonnen',pc(x.w,x.n))}${f('Längste Serie',x.max)}${tab&&x.qn?f('Gelöste Fälle',x.w)+f('Falsche Anklagen',x.fa):tab?f('Schnitt pro Spiel',dec(x.sum/x.n))+f('Bester Endstand',dec(x.hi))+(x.z?f('Bester Zug',dec(x.zug))+f('Züge ohne Punkte',pc(x.nul,x.z)):'')+(x.rn?f('Gewonnene Runden',x.rw+' von '+x.rn)+f('Beste Runde',dec(x.rb)):'')+(x.jn?f('Matsch',x.ma):'')+(x.yn?f('Yatzees',x.yz)+f('Bonus oben',x.yb+' von '+x.yn):''):(Object.keys(x.by).length>1?Object.entries(x.by).map(([n,b])=>f(esc(n),b[0]+' von '+b[1])).join(''):'')}</dl></div>`).join('')}</div>
   <h2>Auszeichnungen</h2><div class="aw">${awards(l,dec)}</div>
-  ${culprit(gs)}<h2>Vergleich</h2><div class="sl">${l.length>1?duel(gs,l):''}${champs(all)}</div>`
+  ${trumps(gs)}${culprit(gs)}<h2>Vergleich</h2><div class="sl">${l.length>1?duel(gs,l):''}${champs(all)}</div>`
   :`<div class="card"><span class="lab">Noch keine Zahlen</span><p>Die Statistik füllt sich, sobald ein Spiel${tab?' '+esc(tab):''} beendet ist.</p></div>`}`;
 }
 /* Anleitungen */
@@ -495,6 +519,16 @@ const helpUno=(c,ol)=>`<div class="sl">${c('Ziel','<p>Werde deine Karten als Ers
   ${c('Punkte','<p>Zahlenkarten zählen ihren Wert, Aktionskarten 20 und Joker 50 Punkte. Die App rechnet das für dich zusammen.</p><p>Variante: Jeder zählt die eigenen Restkarten. Hat jemand 500, gewinnt, wer am wenigsten hat. Das stellst du beim Start ein.</p>')}</div>
   <div class="card"><span class="lab">Die Karten</span>${rows([['Aussetzen','#d63f2b','⊘',34,'Der nächste Spieler ist nicht dran.'],['Retour','#2c8550','⇄',32,'Die Richtung wechselt. Zu zweit wirkt die Karte wie Aussetzen.'],['Zieh zwei','#2268c8','+2',26,'Der nächste Spieler zieht zwei Karten und setzt aus.'],['Farbwahl','#17191a','★',32,'Passt immer. Du bestimmst, mit welcher Farbe es weitergeht.'],['Zieh vier','#7a49b3','+4',26,'Du wählst die Farbe, der Nächste zieht vier Karten und setzt aus. Legen darfst du sie nur, wenn du keine Karte in der liegenden Farbe hast.']])}</div>
   ${c('Gut zu wissen','<p>Eine +2 mit einer weiteren +2 zu beantworten, ist eine beliebte Hausregel, steht aber nicht in der Anleitung. Macht das vorher aus.</p>')}`;
+const helpJass=(c,ol)=>{const tb=a=>`<dl style="margin:0">${a.map(([x,y])=>`<div><dt>${x}</dt><dd>${y}</dd></div>`).join('')}</dl>`;
+return `<div class="sl">${c('Ziel','<p>Beim Vorarlberger Kreuzjass spielen zwei Teams gegeneinander, die Partner sitzen sich gegenüber. Wer zuerst 1000 Punkte hat, gewinnt, auch mitten in der Runde.</p>')}
+  ${c('Ablauf',ol(['Gebt alle 36 Karten, immer drei auf einmal. Jeder hat neun.','In der ersten Runde beginnt, wer den Weli hat, und sagt die Trumpffarbe an. Schieben, Bock, Geiß und Slalom gehen da noch nicht.','Danach sagt immer der Nächste an. Ist er unsicher, schiebt er die Ansage zum Partner. Die erste Karte spielt trotzdem er.','Gib Farbe zu oder stich mit Trumpf. Untertrumpfen ist nicht erlaubt.']))}
+  ${c('Jeder für sich','<p>Ohne Teams spielen zwei bis vier Leute, jeder zählt seine eigenen Stiche. Zu dritt bekommt jeder zwölf Karten. Geschoben wird nicht, und nur der höchste Weis zählt.</p>')}
+  ${c('Kartenwerte',tb([['Trumpf-Unter (Buur)',20],['Trumpf-Neuner (Nell)',14],['Sau',11],['Zehner',10],['König',4],['Ober',3],['Anderer Unter',2],['Letzter Stich',5]])+'<p style="margin-top:12px"><small>Alle anderen Karten zählen nichts. Zusammen sind es 157 Punkte.</small></p>')}
+  ${c('Bock, Geiß und Slalom','<p>Hier gibt es keinen Trumpf. Bei Bock sticht die Sau am höchsten, bei Geiß der Sechser. Beim Slalom wechselt es mit jedem Stich. Der Achter zählt 8 Punkte, als Ausgleich für Buur und Nell.</p>')}
+  ${c('Weisen','<p>Mindestens drei Karten einer Farbe der Reihe nach oder vier gleiche sagst du beim Ausspielen deiner ersten Karte an.</p>'+tb([['3 Blatt',20],['4 Blatt',50],['5 Blatt',100],['6 Blatt',120],['7 Blatt',140],['8 Blatt',160],['9 Blatt',180],['Vier Zehner, Ober, Könige oder Säue',100],['Vier Nell',150],['Vier Buur',200]])+'<p style="margin-top:12px">Nur das Team mit dem höchsten Weis schreibt, dafür alle Weise beider Partner.</p>')}
+  ${c('Stöck','<p>Trumpf-König und Trumpf-Ober in einer Hand bringen 20 Punkte. Sag sie an, wenn du die zweite der beiden Karten spielst. Sie zählen immer.</p>')}
+  ${c('Matsch','<p>Macht ein Team alle neun Stiche, bekommt es 257 statt 157 Punkte. Das andere Team darf dann auch keinen Weis schreiben.</p>')}
+  ${c('In der App','<p>Wähl beim Start „In Teams“ oder „Jeder für sich“. Trag die Stichpunkte ein, den Letzten rechnet die App auf 157 aus. Weis und Stöck tippst du an. Kommen mehrere in derselben Runde auf 1000, fragt die App, wer zuerst dort war.</p>')}</div>`};
 const helpClue=(c,ol)=>`<div class="sl">${c('Ziel','<p>Ein Schüler ist verschwunden. Finde als Erster heraus, wer dahintersteckt, womit es geschah und wo.</p>')}
   ${c('Vorbereitung',ol(['Sortiert die Rätselkarten nach Verdächtigen, Gegenständen und Orten. Zieht von jedem Stapel verdeckt eine Karte und steckt sie in den Umschlag.','Mischt den Rest und verteilt ihn. Übrige Karten liegen offen aus.','Jeder bekommt eine Hilfekarte und seine Startpunkte. Die trägt die App von selbst ein.','Deck in der App deinen Notizzettel auf und hak deine eigenen Karten ab.']))}
   ${c('Dein Zug',ol(['Würfle und führ das Symbol aus: Hilfekarte ziehen, ein Rad drehen oder beim Dunklen Mal eine Dunkle-Kräfte-Karte ziehen.','Zieh weiter, durch offene Türen oder über eine Abkürzung wie Geheimgang oder Kamin.','Bist du an einem Ort, sprich einen Verdacht aus.']))}
@@ -517,7 +551,7 @@ const helpSkip=(c,ol)=>`<div class="sl">${c('Ziel','<p>Leere als Erster deinen S
 function help(){
   const c=(t,b)=>`<div class="card"><span class="lab">${t}</span>${b}</div>`,ol=a=>`<ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
   return `<div class="top">${back.replace('"home"','"hback"')}<h1>Anleitung</h1></div><div class="tabs">${PRE.map(p=>press('ht',p.h||'',hTab===(p.h||''),p.n)).join('')}${press('ht','app',hTab==='app','Die App')}</div>
-  ${hTab==='uno'?helpUno(c,ol):hTab==='skip'?helpSkip(c,ol):hTab==='yah'?helpYah(c,ol):hTab==='clue'?helpClue(c,ol):hTab?`<div class="sl">${c('Spiel starten',ol(['Tipp auf „Neues Spiel“ und trag die Namen in Sitzreihenfolge ein. Gespeicherte Spieler tippst du nur an.','Tipp auf eine Figur, um die Farbe zu wählen.','Lege fest, wer beginnt: mit dem Pfeil nach oben schieben oder auslosen.','Wähle, bei wie vielen Punkten Schluss ist und ob ihr die Runde fertig spielt.']))}
+  ${hTab==='uno'?helpUno(c,ol):hTab==='skip'?helpSkip(c,ol):hTab==='yah'?helpYah(c,ol):hTab==='clue'?helpClue(c,ol):hTab==='jass'?helpJass(c,ol):hTab?`<div class="sl">${c('Spiel starten',ol(['Tipp auf „Neues Spiel“ und trag die Namen in Sitzreihenfolge ein. Gespeicherte Spieler tippst du nur an.','Tipp auf eine Figur, um die Farbe zu wählen.','Lege fest, wer beginnt: mit dem Pfeil nach oben schieben oder auslosen.','Wähle, bei wie vielen Punkten Schluss ist und ob ihr die Runde fertig spielt.']))}
   ${c('Punkte eintragen',ol(['Unten steht, wer dran ist. Tipp darauf.','Zähl die Punkte mit den Schnelltasten zusammen oder tipp sie ein.','„Mal 2“ verdoppelt die Zahl, die gerade dasteht.','„Plus/Minus“ trägt 1000 Punkte ein und zieht sie dem Führenden ab.','„Null oder Stop“ beendet den Zug ohne Punkte.']))}
   ${c('Yatzee','<p>Tipp auf „… ist dran“ und dann auf deine fünf Würfel. Die App zeigt bei jedem freien Feld, wie viele Punkte es bringt. Tipp auf das Feld, fertig. Bonus und Summen rechnet sie selbst.</p><p>Jeder hat seinen Zettel mit sechs Runden. Tipp oben auf einen Spieler, um seinen Zettel zu sehen. Jede Runde zählt in der Statistik als ein Spiel.</p>')}
   ${c('Cluedo','<p>Jeder nimmt am besten sein eigenes Handy und verbindet es unter „Geräte“. Das Spiel sehen dann alle, den Notizzettel nur du. Unten auf „Anklage erheben“ trägst du ein, ob der Fall gelöst ist.</p>')}
@@ -539,7 +573,9 @@ function help(){
   <div class="sl">${c('Spielende','<p>Je nach Ausgabe ist bei 6000 Punkten sofort Schluss, oder ihr spielt die Runde fertig, bis alle gleich oft dran waren. Dann gewinnt, wer am meisten hat. Beides kannst du beim Start einstellen.</p>')}
   ${c('Gut zu wissen','<p>Führst du selbst und ziehst Plus/Minus, wird niemandem etwas abgezogen. Nach der älteren Anleitung setzt du dann aus. Macht euch das vor dem Spiel aus.</p>')}</div>`}`;
 }
-const RULE={clue:[[],['Im Umschlag liegen drei Karten: wer, womit, wo','Kreuz zuerst deine eigenen Karten an','Verdacht: immer mit dem Ort, an dem du stehst','Wer eine der Karten hat, zeigt sie nur dir','Falsche Anklage: Du kannst nicht mehr gewinnen']],
+const RULE={jass:[['Eine Runde hat 157 Punkte, 5 davon für den letzten Stich','Matsch: alle neun Stiche, 257 Punkte','Trumpf: Buur 20, Nell 14, sonst Sau 11 und Zehner 10','Bock, Geiß, Slalom: kein Trumpf, Achter zählen 8','Stöck: Trumpf-König und Trumpf-Ober, 20 Punkte'],
+  ['Weis: 3 Blatt 20, 4 Blatt 50, 5 Blatt 100','6 Blatt 120, 7 Blatt 140, 8 Blatt 160, 9 Blatt 180','Vier Gleiche 100, vier Nell 150, vier Buur 200','Nur wer den höchsten Weis hat, schreibt','Wer zuerst 1000 Punkte hat, gewinnt']],
+ clue:[[],['Im Umschlag liegen drei Karten: wer, womit, wo','Kreuz zuerst deine eigenen Karten an','Verdacht: immer mit dem Ort, an dem du stehst','Wer eine der Karten hat, zeigt sie nur dir','Falsche Anklage: Du kannst nicht mehr gewinnen']],
  yah:[['Pro Zug bis zu drei Würfe mit fünf Würfeln','Nach jedem Wurf beliebige Würfel liegen lassen','Nach jedem Zug genau ein Feld ausfüllen','Passt nichts: ein Feld mit 0 streichen','Nach 15 Feldern ist die Runde zu Ende'],
   ['Alles zählt: alle fünf Würfel zusammenzählen','House: drei gleiche und ein Paar','Kleine Reihe: vier Zahlen der Reihe nach','Große Reihe: fünf Zahlen der Reihe nach','Bonus: oben im Schnitt dreimal jede Zahl']],
  tutto:[['1 zählt 100, 5 zählt 50','Drilling: Augenzahl mal 100, drei Einser 1000','Tutto: alle sechs Würfel haben gezählt','Stop: Zug vorbei, keine Punkte','Bonus: bei Tutto Kartenwert dazu'],
@@ -550,7 +586,7 @@ const RULE={clue:[[],['Im Umschlag liegen drei Karten: wer, womit, wo','Kreuz zu
   ['Zugbeginn: auf 5 Handkarten auffüllen','Zugende: 1 Karte auf einen Hilfsstapel','Rundensieg: 25 Punkte','Dazu 5 pro Karte in fremden Spielerstapeln','Ende: wer zuerst 500 Punkte hat']]};
 /* Spielezettel: eine Zeichnung in mm, für Vorschau und PDF */
 /* Zeichenbefehle: L Linie, R Fläche (r = runde Ecken), T Text, F Zierschrift, I Bild aus SVG */
-const INK='#1d2b2e',SOFT='#5c6a68',HAIR='#cfc8b8',LOOK={clue:['#7a2436','#f6e4e7'],tutto:['#14706f','#dff1ef'],farb:['#c23a27','#fde6df'],skip:['#a8540a','#ffebd2'],yah:['#6a3fa0','#ede4f8']};
+const INK='#1d2b2e',SOFT='#5c6a68',HAIR='#cfc8b8',LOOK={jass:['#1f6a3d','#e0f1e4'],clue:['#7a2436','#f6e4e7'],tutto:['#14706f','#dff1ef'],farb:['#c23a27','#fde6df'],skip:['#a8540a','#ffebd2'],yah:['#6a3fa0','#ede4f8']};
 const mctx=document.createElement('canvas').getContext('2d'),FF='Fredoka,"Arial Rounded MT Bold",sans-serif';
 const fit=(t,z,mw,b=600)=>{mctx.font=b+' 100px '+FF;const w=mctx.measureText(t).width/100;return mw&&w*z>mw?mw/w:z};
 function pen(z,W,H,bare){
@@ -605,7 +641,7 @@ function page3(z,who=[]){
         for(let c=1;c<z.r;c++)L(x0+c*cw,y0,x0+c*cw,yE,.2,D);L(x+lw,y0,x+lw,yE,.12);L(x0,y0,x0,yE,.35,D);R(x,y0,w,yE-y0,'',2.500,D,.45);return yE};
       block(B,block(A,top)+g);
     }else{
-      const nr=8.500,cw=(w-nr)/z.n,two=z.n<4,nh=9,sh=two?3.800:0,eh=9.500,y0=top+nh+sh,n=Math.floor((end-eh-y0)/6.900),h=(end-eh-y0)/n,yE=end-eh;
+      const nr=8.500,cw=(w-nr)/z.n,J=z.p.i==='jass'&&z.n===2,two=z.n<4,nh=9,sh=two?3.800:0,eh=9.500,y0=top+nh+sh,n=Math.floor((end-eh-y0)/6.900),h=(end-eh-y0)/n,yE=end-eh;
       R(x,top,w,end-top,'#ffffff',2.500);R(x,top,w,nh+sh,P,2.500);R(x,top+nh/2,w,nh/2+sh,P);
       for(let q=0;q<n;q++){const y=y0+q*h;if(q%2)R(x,y,w,h,'#faf7f0');T(x+nr/2,y+h/2+.9,String(q+1),7,'center',1,D)}
       R(x,yE,w,eh,'#ffd98a',2.500);R(x,yE,w,eh/2,'#ffd98a');I(x+1.200,yE+1.700,6,6,80,80,cup);
@@ -613,7 +649,7 @@ function page3(z,who=[]){
       for(let i=0;i<z.n;i++){const cx=x+nr+i*cw,p=z.names[i],m=5;
         if(p&&fit(p.n,3.800,cw-m-2.500)<2.700){R(cx+1,top+1,cw-2,1.100,COL[p.c],.55);F(cx+cw/2,top+nh/2+1.800,p.n,3.800,'center',INK,cw-1.600)}
         else{I(cx+1,top+(nh-m)/2,m,m,24,24,mee(p?COL[p.c]:'#ffffff',p?'':D));if(p)F(cx+(cw+m)/2,top+nh/2+1.300,p.n,3.800,'center',INK,cw-m-2.500)}
-        if(two){const v=cx+cw*.45;T(cx+cw*.225,y0-1,z.p.mode==='t'?'Zug':'Runde',5.500,'center',0,D);T(cx+cw*.725,y0-1,'Summe',5.500,'center',0,D);L(v,top+nh,v,yE,.12)}
+        if(J)['Stich','Weis','Stöck','Summe'].forEach((t,q)=>{T(cx+cw*(q+.5)/4,y0-1,t,5.500,'center',0,D);if(q)L(cx+cw*q/4,top+nh,cx+cw*q/4,yE,.12)});else if(two){const v=cx+cw*.45;T(cx+cw*.225,y0-1,z.p.mode==='t'?'Zug':'Runde',5.500,'center',0,D);T(cx+cw*.725,y0-1,'Summe',5.500,'center',0,D);L(v,top+nh,v,yE,.12)}
         L(cx,top,cx,end,i?.2:.35,D)}
       [y0,yE].forEach(y=>L(x,y,xe,y,.35,D));R(x,top,w,end-top,'',2.500,D,.45);
     }
@@ -654,21 +690,21 @@ async function pdfPaper(ds){
   return p;
 }
 function zettel(){
-  const l=roster(),y=(PRE[zet.g]||PRE[0]).mode==='y',Q=(PRE[zet.g]||PRE[0]).mode==='q';
+  const l=roster(),y=(PRE[zet.g]||PRE[0]).mode==='y',Q=(PRE[zet.g]||PRE[0]).mode==='q',J=(PRE[zet.g]||PRE[0]).i==='jass';
   return `<div class="top">${back}<h1>Spielezettel</h1></div><p>Drei Zettel nebeneinander auf einem A4-Blatt im Querformat. Nach dem Drucken an den gestrichelten Linien auseinanderschneiden.</p>
   <div class="pre ${PRE.length===4?'p2':''}">${PRE.map((p,i)=>`<button data-a="zg" data-v="${i}" aria-pressed="${zet.g===i}">${ico(p.n)}${p.n}</button>`).join('')}</div>
-  ${y?`<div class="card"><span class="lab">Wie viele Runden?</span><div class="pal" style="margin:0">${[3,4,5,6].map(n=>`<button data-a="zrn" data-v="${n}" aria-pressed="${zet.r===n}" style="--c:${zet.r===n?'#ffc53d':'#f3e6cb'}">${n}</button>`).join('')}</div></div>`:`<div class="card"><span class="lab">Wie viele Spieler?</span><div class="pal" style="margin:0">${(Q?[2,3,4,5,6]:[2,3,4,5,6,7,8,9,10]).map(n=>`<button data-a="zn" data-v="${n}" aria-pressed="${zet.n===n}" style="--c:${zet.n===n?'#ffc53d':'#f3e6cb'}">${n}</button>`).join('')}</div>${zet.n>6&&!Q?'<p><small>Ab 7 Spielern reicht der Platz nicht für drei Zettel. Dann kommt ein großer auf das Blatt.</small></p>':''}</div>`}
+  ${y?`<div class="card"><span class="lab">Wie viele Runden?</span><div class="pal" style="margin:0">${[3,4,5,6].map(n=>`<button data-a="zrn" data-v="${n}" aria-pressed="${zet.r===n}" style="--c:${zet.r===n?'#ffc53d':'#f3e6cb'}">${n}</button>`).join('')}</div></div>`:`<div class="card"><span class="lab">Wie viele Spieler?</span><div class="pal" style="margin:0">${(J?[2,3,4]:Q?[2,3,4,5,6]:[2,3,4,5,6,7,8,9,10]).map(n=>`<button data-a="zn" data-v="${n}" aria-pressed="${zet.n===n}" style="--c:${zet.n===n?'#ffc53d':'#f3e6cb'}">${n}</button>`).join('')}</div>${J?'<p><small>Für den Kreuzjass mit zwei Teams nimm 2.</small></p>':''}${zet.n>6&&!Q&&!J?'<p><small>Ab 7 Spielern reicht der Platz nicht für drei Zettel. Dann kommt ein großer auf das Blatt.</small></p>':''}</div>`}
   ${l.length?`<div class="card"><span class="lab">Namen eindrucken</span><div class="row">${l.map(p=>`<button class="chip" data-a="zname" data-v="${esc(p.n)}" aria-pressed="${zet.names.includes(p.n)}">${mee(COL[p.c],'')}${esc(p.n)}</button>`).join('')}</div><small>${y?'Jeder Name bekommt einen eigenen Zettel. Ohne Auswahl bleibt das Namensfeld leer.':'Ohne Auswahl bleiben die Namensfelder leer.'}</small></div>`:''}
   ${Q?`<div class="card"><span class="lab">Welche Ausgabe?</span><div class="row">${press('ed','h',zet.ed!=='w',CL.h.n)}${press('ed','w',zet.ed==='w',CL.w.n)}</div><p><small>${CL[zet.ed==='w'?'w':'h'].sub}</small></p></div>`:''}
   <div class="card"><span class="lab">Kurzregeln unten</span><div class="row">${press('zr','1',zet.rules,'Mit Regeln')}${press('zr','',!zet.rules,y||Q?'Ohne Regeln':'Mehr Zeilen')}</div></div>
   ${sheetData().map(svgPaper).join('')}<p class="err" id="err" role="status"></p>
   <div class="foot"><div><button class="main" data-a="pdf">Als PDF speichern</button></div></div>`;
 }
-const sheetData=()=>{const l=roster(),p=PRE[zet.g]||PRE[0],N=zet.names.map(n=>l.find(q=>q.n===n)).filter(Boolean),d={p,n:zet.n,r:Math.min(6,zet.r),rules:zet.rules,names:N,ed:zet.ed};if(p.mode==='q')d.n=Math.min(6,d.n);if(p.mode!=='y')return [paper(d)];const o=[];for(let i=0;i<Math.max(1,N.length);i+=3)o.push(page3(d,N.slice(i,i+3)));return o};
+const sheetData=()=>{const l=roster(),p=PRE[zet.g]||PRE[0],N=zet.names.map(n=>l.find(q=>q.n===n)).filter(Boolean),d={p,n:zet.n,r:Math.min(6,zet.r),rules:zet.rules,names:N,ed:zet.ed};if(p.mode==='q')d.n=Math.min(6,d.n);if(p.i==='jass'){d.n=Math.min(4,d.n);d.names=d.names.slice(0,4)}if(p.mode!=='y')return [paper(d)];const o=[];for(let i=0;i<Math.max(1,N.length);i+=3)o.push(page3(d,N.slice(i,i+3)));return o};
 const lib=()=>window.jspdf?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='jspdf.umd.min.js';e.onload=ok;e.onerror=no;document.head.append(e)});
 const press=(a,v,on,t)=>`<button data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(t)}</button>`;
 function fix(d){d.cols=d.players.map((p,i)=>d.cols?.[i]??null);d.cols.forEach((c,i)=>{if(c===null||d.cols.indexOf(c)<i)d.cols[i]=free(d.cols)});const m=maxT(d);d.team=d.players.map((p,i)=>{const t=d.team?.[i];return t==null||t>=m?i%m:t});return d}
-const maxT=d=>Math.max(2,d.players.length>>1),TC=['#d63f2b','#2268c8','#2c8550','#7a49b3','#b85a0b','#12897f'];
+const maxT=d=>d.name==='Jassen'?2:Math.max(2,d.players.length>>1),TC=['#d63f2b','#2268c8','#2c8550','#7a49b3','#b85a0b','#12897f'];
 function form(){
   if(draft.mode==='q')draft.tm=false;
   const d=fix(draft),known=roster().filter(p=>!d.players.some(q=>q.trim().toLowerCase()===p.n.toLowerCase())),P=PRE[d.pre]||PRE[0];
@@ -765,11 +801,14 @@ function game(){
   ${!g.done&&last(g)?'<p class="drawn" role="status">Letzte Runde! Spielt sie noch fertig.</p>':''}
   ${end&&any?`<div class="win">${[...Array(16)].map((_,i)=>`<u style="left:${3+i*6.1}%;background:${['#e8503a','#2268c8','#fff','#2c8550'][i%4]};animation-delay:${i*7%11/10}s"></u>`).join('')}${cup}<b>${w.length>1?'Gleichstand: '+esc(join(w)):esc(w[0])+(g.teams?' gewinnen!':' gewinnt!')}</b><div class="row">${g.eve&&games[g.eve]?.ev&&!games[g.eve].ev.x&&g.done?`<button data-a="eve" data-v="${esc(g.eve)}">Zum Spieleabend</button>`:''}${g.mode==='y'&&g.yv===2?`<button data-a="ynext">${series(g)[rd(g)]?'Zur '+(rd(g)+1)+'. Runde':rd(g)<6?(rd(g)+1)+'. Runde, '+esc(people(g,1)[0])+' beginnt':'Neuer Zettel'}</button>${g.done?'<button data-a="reopen">Doch noch ändern</button>':'<button data-a="done">Spiel beenden</button>'}`:g.done?'<button data-a="again">Revanche, '+esc(people(g,1)[0])+' beginnt</button><button data-a="reopen">'+(g.mode==='y'?'Doch noch ändern':'Weiterspielen')+'</button>':'<button data-a="done">Spiel beenden</button>'+(g.mode==='y'?'':'<button data-a="on">Weiterspielen</button>')}</div></div>`:''}
   ${clkOn(g)?`<div class="clk" id="clk">${SAND}<b id="ckt"></b><div class="q"><i id="cki"></i></div><button id="ckb" data-a="ckgo"></button></div>`:''}
+  ${kind(g)==='jass'&&g.target&&!g.done&&t.filter(x=>x>=g.target).length>1?`<div class="card"><span class="lab">Mehrere haben ${g.target} erreicht</span><p>Wer war zuerst dort? Im selben Stich gilt: Stich vor Stöck vor Weis.</p><div class="row" style="margin-top:10px">${g.players.map((p,i)=>t[i]>=g.target?`<button class="chip" data-a="first" data-v="${i}">${mee(cc(g,i),'')}${esc(p)}</button>`:'').join('')}</div></div>`:''}
+  ${kind(g)==='jass'&&!end?(S=>g.weli!=null&&S[g.weli]?`<p>${esc(S[(g.weli+g.rounds.length)%S.length])} sagt an</p>`:g.rounds.length?'':`<div class="card"><span class="lab">Wer hat den Weli?</span><div class="row">${S.map((p,i)=>`<button data-a="weli" data-v="${i}">${esc(p)}</button>`).join('')}</div><p style="margin-top:8px"><small>Der Weli sagt in der ersten Runde an, danach geht es reihum.</small></p></div>`)(g.pp?.length?g.pp:g.players):''}
   <div class="pls ${g.mode==='c'&&g.players.length===2?'duo':''}">${g.players.map((p,i)=>`<${g.mode==='y'?`button data-a="ysel" data-v="${i}"`:'div'} class="pl ${g.mode==='y'&&i===pick(g)?'sel ':''}${'ty'.includes(g.mode)&&!end&&i===turn(g)?'now':''}" style="${sty(cc(g,i))}">${mee('currentColor','')}<span class="n">${esc(p)}<small>${'ty'.includes(g.mode)&&!end&&i===turn(g)?(g.teams?esc(mem(g))+' am Zug':'Am Zug'):any?((g.won!=null?w.includes(p):t[i]===b)?(w.length>1?'Gleichauf vorne':g.done?'Gewonnen':'In Führung'):'Platz '+rank(i)):'Bereit'}</small></span><span class="t">${num(t[i])}</span>${g.target?`<div class="bar"><i style="width:${Math.max(0,Math.min(100,t[i]/g.target*100))}%"></i></div>`:''}${g.mode==='c'&&!g.done?`<div class="taps">${[-1,1,5,10].map(n=>`<button data-a="tap" data-v="${i},${n}" aria-label="${esc(p)} ${n>0?'plus':'minus'} ${Math.abs(n)}">${n>0?'+':'−'}${Math.abs(n)}</button>`).join('')}</div>`:''}</${g.mode==='y'?'button':'div'}>`).join('')}</div>
   ${g.mode==='y'?yblock(g,end):''}
+  ${kind(g)==='jass'?jtafel(g):''}
   <div class="more">${chart(g)}
   ${g.mode==='t'&&any?`<div class="card"><span class="lab">Runden</span><div class="scroll"><table><tr><th>Nr.</th>${g.players.map((p,i)=>`<th style="--c:${cc(g,i)}">${esc(p)}</th>`).join('')}</tr>${turns(g).map((x,i)=>`<tr><td>${i+1}</td>${x.map((v,k)=>{const z=i*N+k,own=z<g.rounds.length?+g.rounds[z][k]||0:null,d=v-(own||0),q=(own===null?'':num(own))+(d?`<small>${num(d)}</small>`:'');return `<td>${own===null||g.done?q:`<button class="cb" data-a="fixt" data-v="${z}" aria-label="Zug von ${esc(g.players[k])} in Runde ${i+1} ändern">${q}</button>`}</td>`}).join('')}</tr>`).reverse().join('')}</table></div>${g.done?'':'<p><small>Tipp auf eine Zahl, um den Zug zu ändern.</small></p>'}</div>`:''}
-  ${g.mode==='r'&&any?`<div class="card"><span class="lab">Runden</span><div class="scroll"><table><tr><th>Nr.</th>${g.players.map((p,i)=>`<th style="--c:${cc(g,i)}">${esc(p)}</th>`).join('')}</tr>${g.rounds.map((r,i)=>`<tr><td>${g.done?i+1:`<button data-a="edit" data-v="${i}" aria-label="Runde ${i+1} ändern">${i+1} ändern</button>`}</td>${g.players.map((_,k)=>`<td ${r[k]<0?'class="neg"':''}>${num(r[k]||0)}</td>`).join('')}</tr>`).reverse().join('')}</table></div></div>`:''}
+  ${g.mode==='r'&&any?`<div class="card"><span class="lab">Runden</span><div class="scroll"><table><tr><th>Nr.</th>${g.players.map((p,i)=>`<th style="--c:${cc(g,i)}">${esc(p)}</th>`).join('')}</tr>${g.rounds.map((r,i)=>`<tr><td>${g.done?i+1:`<button data-a="edit" data-v="${i}" aria-label="Runde ${i+1} ändern">${i+1} ändern${kind(g)==='jass'&&g.left?.[i]?.v[0]?jic(g.left[i].v[0]-1):''}</button>`}</td>${g.players.map((_,k)=>`<td ${r[k]<0?'class="neg"':''}>${num(r[k]||0)}</td>`).join('')}</tr>`).reverse().join('')}</table></div></div>`:''}
   </div><div class="row" style="margin-top:20px">${'ty'.includes(g.mode)&&any&&!g.done?'<button data-a="undo">Letzten Zug zurück</button>':''}${any&&!g.done&&!end?'<button data-a="done">Spiel beenden</button>':''}<button class="bad" data-a="del">Spiel löschen</button></div>
   <p><small id="note">${esc(note)}</small></p></div>
   ${g.done||(end&&g.mode!=='c')?'':`<div class="foot"><div>${'ty'.includes(g.mode)?`<button class="main" data-a="${g.mode==='y'?'yturn':'turn'}">${esc(mem(g))} ist dran</button>`:g.mode==='r'?`<button class="main" data-a="round">Runde ${g.rounds.length+1} eintragen</button>`:`<button class="main" data-a="undo" ${any?'':'disabled'}>Letzten Schritt zurück</button>`}</div></div>`}`;
@@ -781,6 +820,25 @@ const go=v=>{view=v;nzOn=false;pal=-1;ysel=null;render();scrollTo(0,0)};
 /* Eingabefeld für eine Runde */
 /* Punkte des Rundensiegers: UNO aus Zahlen, Aktionskarten, Jokern; Skip-Bo aus Restkarten */
 const wpts=e=>{const n=e.v.map(x=>parseInt(x,10)||0);return e.kind==='uno'?n[0]+20*n[1]+50*n[2]:25+5*n.reduce((a,x,i)=>a+(i===e.who?0:x),0)};
+/* fehlt nur noch einer, bekommt er den Rest auf 157 */
+const jf=e=>{const o=e.v.filter(x=>x===''),sum=e.v.reduce((a,x)=>a+(+x||0),0);return o.length===1&&e.v.length>1?e.v.map(x=>x===''?157-sum:+x):e.v.map(x=>x===''?null:+x)};
+const jv=e=>{const q=e.match!=null?e.v.map(()=>0):jf(e).map(x=>x||0);return [(e.ans??-1)+1,q[0],e.match==null?0:e.match+1,e.ws==null?0:e.ws+1,e.ws==null?0:e.wv,e.st==null||e.ans>3?0:e.st+1,...q.slice(1)]};
+function jsheet(g){
+  const f=jf(ent),full=ent.match!=null||!f.includes(null),t=jrow(jv(ent),g.players.length),sum=f.reduce((a,x)=>a+(x||0),0),st=i=>ent.match!=null?(ent.match===i?257:0):f[i]==null?'–':f[i];
+  const who=(a,cur)=>g.players.map((n,i)=>`<button class="chip" data-a="${a}" data-v="${i}" aria-pressed="${cur===i}">${mee(cc(g,i),'')}${esc(n)}</button>`).join('');
+  return `<div class="top" style="margin:0"><h1 style="font-size:28px">Runde ${ent.i+1}</h1>${ent.old?'<button class="bad" data-a="delr">Löschen</button>':''}<button data-a="close">Abbrechen</button></div>
+  <div class="jt" role="group" aria-label="Ansage">${JA.map((j,i)=>`<button data-a="jans" data-v="${i}" aria-pressed="${ent.ans===i}">${jic(i)}${j[0]}</button>`).join('')}</div>
+  <div class="split"><div><div class="jc" style="grid-template-columns:repeat(${g.players.length},minmax(0,1fr));gap:${g.players.length>2?7:10}px">${g.players.map((n,i)=>`<div><button class="jb" style="${sty(cc(g,i))}" data-a="jside" data-v="${i}" aria-pressed="${ent.match==null&&ent.at===i}"><span>${esc(n)}</span><b>${st(i)}</b><small>${full?'mit allem '+t[i]:'Stichpunkte'}</small></button><button data-a="jm" data-v="${i}" aria-pressed="${ent.match===i}">Matsch</button></div>`).join('')}</div>
+  ${ent.match==null&&full&&sum!==157?`<p><small>Zusammen ${sum} statt 157 Punkte.</small></p>`:''}
+  <div class="jl"><span class="lab">Weis</span><div class="row">${who('jws',ent.ws)}</div>${ent.ws!=null?`<div class="jw">${[20,50,100,120,140,150,160,180,200].map(n=>`<button data-a="jw" data-v="${n}">+${n}</button>`).join('')}<button data-a="jw" data-v="0" aria-label="Weispunkte löschen">${ent.wv||0} ✕</button></div>${ent.match!=null&&ent.match!==ent.ws?'<p><small>Wer keinen Stich macht, darf den Weis nicht schreiben.</small></p>':''}`:''}</div>
+  ${ent.ans>3?'':`<div class="jl"><span class="lab">Stöck</span><div class="row">${who('jst',ent.st)}</div></div>`}</div>
+  <div>${keys(`<button class="w" data-a="next">${g.teams?.length?'Anderes Team':'Nächster'}</button>`,true)}<p class="bad" id="jerr" role="alert"></p></div></div>`;
+}
+/* Jasstafel: Striche für 100, 50 und 20, der Rest als Zahl */
+function jtafel(g){
+  const t=tot(g),W=170,line=(n,y)=>{let o='';for(let i=0;i<Math.min(n,15);i++){const q=i/5|0,k=i%5,x=34+q*40+k*6;o+=k===4?`<path d="M${x-27} ${y+4}L${x+1} ${y-22}"/>`:`<path d="M${x} ${y}l${i%2?1:-1}-19"/>`}return o};
+  return `<div class="jta" role="img" aria-label="Jasstafel">${g.players.map((n,i)=>{const v=Math.max(0,t[i]),h=v/100|0,f=v%100/50|0,z=v%50/20|0,rest=v-h*100-f*50-z*20;return `<svg viewBox="0 0 ${W} 150"><g stroke="#e5533f" stroke-width="1.600"><path d="M6 58H164M6 96H164M6 134H164"/></g><g fill="#9fb0ac" font-size="13" font-family="Nunito,sans-serif"><text x="6" y="52">100</text><text x="6" y="90">50</text><text x="6" y="128">20</text></g><g stroke="#f5f2e9" stroke-width="2.800" stroke-linecap="round">${line(h,55)}${line(f,93)}${line(z,131)}</g><text x="6" y="24" fill="#f5f2e9" font-size="16" font-weight="600" font-family="Fredoka,sans-serif">${esc(n.length>19?n.slice(0,18)+'…':n)}</text>${rest?`<text x="162" y="128" text-anchor="end" fill="#f5f2e9" font-size="18" font-weight="600" font-family="Fredoka,sans-serif">+${rest}</text>`:''}</svg>`}).join('')}</div>`;
+}
 function wsheet(g){
   const u=ent.kind==='uno',W=ent.who,cell=(i,t,c)=>`<button class="cell" data-a="cell" data-v="${i}" style="${sty(c)}" aria-pressed="${ent.at===i}">${u?'':mee('currentColor','')}<span>${t}</span><b>${ent.v[i]||0}</b></button>`;
   return `<div class="top" style="margin:0"><h1 style="font-size:28px">Runde ${ent.i+1}</h1>${ent.old?'<button class="bad" data-a="delr">Löschen</button>':''}<button data-a="close">Abbrechen</button></div>
@@ -798,6 +856,7 @@ function sheet(){
   if(ask)dlg.innerHTML=`<h2 style="margin-top:0">Spiel löschen?</h2><p>„${esc(g.name)}“ verschwindet samt allen Punkten.</p><div class="row"><button class="grow" data-a="close">Behalten</button><button class="bad grow" data-a="delyes">Löschen</button></div>`;
   else if(ent.q)dlg.innerHTML=qsheet(g);
   else if(ent.y)dlg.innerHTML=ysheet(g);
+  else if(ent.kind==='jass')dlg.innerHTML=jsheet(g);
   else if(ent.kind)dlg.innerHTML=wsheet(g);
   else if(ent.turn){const L=before(g),me=L.includes(g.players[ent.i]);
    dlg.innerHTML=`<div class="top" style="margin:0"><h1 style="font-size:28px">${ent.old?'Zug ändern':'Zug eintragen'}</h1><button data-a="close">Abbrechen</button></div>
@@ -811,13 +870,14 @@ function sheet(){
 }
 const close=()=>{ent=ask=null;if(dlg.open)dlg.close()};
 dlg.addEventListener('close',()=>{ent=ask=null});
-const setup=i=>{const p=PRE[i]||PRE[0];return {pre:PRE.indexOf(p),name:p.n,mode:p.mode,low:p.low,tutto:p.i==='tutto',target:p.target?String(p.target):''}};
+const setup=i=>{const p=PRE[i]||PRE[0];return {pre:PRE.indexOf(p),name:p.n,mode:p.mode,low:p.low,tutto:p.i==='tutto',tm:p.i==='jass',target:p.target?String(p.target):''}};
 const fresh=p=>({...setup(p.pre||0),players:['',''],cols:[],...p});
 const join2=a=>a.join(' & ');
 const start=d=>{const g={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:d.name,mode:d.mode,low:!!d.low,target:+d.target||0,players:d.players,cols:d.cols,tutto:!!d.tutto,fin:d.mode==='t'&&!!d.fin,...(d.mode==='q'?{ed:d.ed==='w'?'w':'h',hp0:hp0(d.ed,d.players.length),out:[]}:{}),...(d.mode==='y'?{yx:d.yx===true,yv:2,...(d.ser?{ser:d.ser}:{})}:{}),clock:d.mode==='t'?+d.clock||0:0,left:[],...(d.teams?{teams:d.teams,pp:d.pp,pc:d.pc,pt:d.pt}:{}),eve:openEve()?.id||null,rounds:[],done:false,created:Date.now()};save(g);cur=g.id;go('game')};
 function key(k){
   let s=ent.v[ent.at];
   if(k==='±'&&ent.kind)return;
+  if(ent.kind==='jass'){ent.match=null;if(k!=='del'&&+(s+k)+ent.v.reduce((a,x,i)=>a+(i===ent.at?0:+x||0),0)>157)return}
   if(k==='del')s=s.slice(0,-1);
   else if(k==='±')s=s[0]==='-'?s.slice(1):'-'+s;
   else if(s.replace('-','').length<6)s=(s==='0'?'':s==='-0'?'-':s)+k;
@@ -840,7 +900,7 @@ const act={
   bsave:async()=>{const say=t=>{const e=$('err');if(e)e.textContent=t},f='Punktetafel-Sicherung-'+new Date().toLocaleDateString('sv')+'.json',data=JSON.stringify({app:'punktetafel',version:1,games});
     try{if(dl)await dl.save({filename:f,data});else if(window.top===window){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=f;a.click()}else return say('Speichern geht in dieser Ansicht nicht. Öffne die Tafel im Browser und versuch es dort.');say('Sicherung gespeichert.')}
     catch(e){say(e?.code==='declined'?'Nicht gespeichert.':'In dieser Ansicht klappt das Speichern nicht. Öffne die Tafel im Browser und versuch es dort.')}},
-  pre:v=>{Object.assign(draft,setup(+v));render()},
+  pre:v=>{Object.assign(draft,setup(+v));if(draft.name==='Jassen'){while(draft.players.length<4)draft.players.push('');draft.team=undefined}render()},
   mode:v=>{draft.mode=v;render()},low:v=>{draft.low=!!v;render()},
   add:()=>{draft.players.push('');render();$('f-p'+(draft.players.length-1)).focus()},
   rm:v=>{draft.auto={};draft.players.splice(v,1);draft.team?.splice(v,1);draft.cols.splice(v,1);pal=-1;render()},
@@ -850,7 +910,7 @@ const act={
   pick:v=>{v=+v;if(view==='players'){const p=roster()[pal];if(p)setPl(p.n,v)}else{const j=draft.cols.indexOf(v);if(j>=0)draft.cols[j]=draft.cols[pal];draft.cols[pal]=v}pal=-1;render()},
   forget:v=>{const p=roster().find(x=>x.n===v);if(p)setPl(p.n,p.c,true);pal=-1;render()},
   players:()=>go('players'),stats:()=>go('stats'),zettel:()=>go('zettel'),tab:v=>{tab=v;render()},yr:v=>{yr=v;render()},duel:v=>{if(!du.includes(v))du=[du[1],v];render()},
-  zg:v=>{zet.g=+v;render()},zrn:v=>{zet.r=+v;render()},zn:v=>{zet.n=+v;zet.names=zet.names.slice(0,zet.n);render()},zr:v=>{zet.rules=!!v;render()},
+  zg:v=>{zet.g=+v;if(PRE[zet.g].i==='jass')zet.n=Math.min(4,Math.max(2,zet.names.length));render()},zrn:v=>{zet.r=+v;render()},zn:v=>{zet.n=+v;zet.names=zet.names.slice(0,zet.n);render()},zr:v=>{zet.rules=!!v;render()},
   zname:v=>{const i=zet.names.indexOf(v);if(i>=0)zet.names.splice(i,1);else{if(zet.names.length>=10)return;zet.names.push(v);zet.n=Math.max(zet.n,zet.names.length)}render()},
   pdf:async()=>{const say=t=>{const e=$('err');if(e)e.textContent=t};
     try{await lib()}catch(e){return say('Das PDF braucht kurz Internet. Bitte nochmal versuchen.')}
@@ -862,6 +922,7 @@ const act={
     if(new Set(p.map(x=>x.toLowerCase())).size<p.length)return $('err').textContent='Zwei Mitspieler heißen gleich. Bitte einen Namen ändern.';
     if(t&&!/^[1-9]\d*$/.test(t))return $('err').textContent='Beim Spielende bitte nur eine ganze Zahl eingeben oder leer lassen.';
     p.forEach((n,i)=>{if(!/^spieler \d+$/i.test(n))setPl(n,draft.cols[i])});
+    if(draft.name==='Jassen'&&!(draft.tm?[2,4].includes(p.length):p.length<5))return $('err').textContent=draft.tm?'Beim Kreuzjass spielen vier Leute in zwei Teams.':'Ohne Teams spielen höchstens vier.';
     if(draft.tm){const ids=[...new Set(draft.team)];if(ids.length<2)return $('err').textContent='Es braucht mindestens zwei Teams. Setz jemanden ins andere Team.';
       const teams=ids.map(k=>p.filter((_,i)=>draft.team[i]===k));return start({...draft,target:t,teams,players:teams.map(join2),cols:ids.map(k=>draft.cols[draft.team.indexOf(k)]),pp:p,pc:[...draft.cols],pt:[...draft.team]})}
     start({...draft,teams:null,target:t,players:p})},
@@ -888,18 +949,23 @@ const act={
   pm:()=>{ent.pm=!ent.pm;ent.v[0]=ent.pm?'1000':'';sheet()},
   zero:()=>{ent.v[0]='';ent.pm=false;act.saver()},
   klee:()=>{const g=games[cur];g.rounds.push(g.players.map(()=>0));g.won=ent.i;g.done=true;save(g);close();go('game')},
+  jans:v=>{ent.ans=ent.ans===+v?null:+v;if(ent.ans>3)ent.st=null;sheet()},jside:v=>{ent.match=null;ent.at=+v;ent.v[+v]='';if(games[cur].teams?.length)ent.v=ent.v.map(()=>'');sheet()},
+  jm:v=>{ent.match=ent.match===+v?null:+v;ent.v=ent.v.map(()=>'');sheet()},jws:v=>{ent.ws=ent.ws===+v?null:+v;ent.wv=0;sheet()},jw:v=>{ent.wv=+v?ent.wv+ +v:0;sheet()},jst:v=>{ent.st=ent.st===+v?null:+v;sheet()},
+  weli:v=>{const g=games[cur];g.weli=+v;save(g);render()},
+  first:v=>{const g=games[cur];g.first=+v;g.done=true;save(g);go('game')},
   who:v=>{ent.who=+v;if(ent.kind==='skip'&&ent.at===+v)ent.at=+v?0:1;sheet()},
-  round:()=>{const g=games[cur],k=kind(g);ent=k?{kind:k,i:g.rounds.length,who:null,at:0,v:k==='uno'?['','','']:g.players.map(()=>'')}:{i:g.rounds.length,at:0,v:g.players.map(()=>'')};sheet()},
+  round:()=>{const g=games[cur],k=kind(g);if(k==='jass'){ent={kind:k,i:g.rounds.length,at:0,v:g.players.map(()=>''),ans:null,match:null,ws:null,wv:0,st:null};return sheet()}ent=k?{kind:k,i:g.rounds.length,who:null,at:0,v:k==='uno'?['','','']:g.players.map(()=>'')}:{i:g.rounds.length,at:0,v:g.players.map(()=>'')};sheet()},
   edit:v=>{const g=games[cur],k=kind(g),x=g.rounds[v],q=g.left?.[v];
+    if(k==='jass'){const V=q?q.v:[0,0,0,0,0,0],[a,,m,w,wp,st]=V,P=g.players.map((_,i)=>m?'':String(q?jp(V,i):Math.max(0,Math.min(157,x[i]||0))));if(!m&&P.reduce((a,b)=>a+ +b,0)===157)P[P.length-1]='';ent={kind:k,i:+v,old:true,at:0,v:P,ans:a?a-1:null,match:m?m-1:null,ws:w?w-1:null,wv:wp,st:st?st-1:null};return sheet()}
     if(k){const w=q?.w??x.indexOf(Math.max(...x)),pts=+x[w]||0;ent={kind:k,i:+v,old:true,who:w,at:k==='skip'&&w===0?1:0,v:q?q.v.map(n=>n?String(n):''):k==='uno'?[String(pts||''),'','']:g.players.map((_,i)=>i===(w?0:1)?String(Math.max(0,Math.round((pts-25)/5))||''):'')};return sheet()}
     ent={i:+v,at:0,old:true,v:g.players.map((_,k)=>String(g.rounds[v][k]||0))};sheet()},
   cell:v=>{ent.at=+v;sheet()},key:v=>{key(v);sheet()},
-  next:()=>{do ent.at=(ent.at+1)%ent.v.length;while(ent.kind==='skip'&&ent.at===ent.who);sheet()},
-  saver:()=>{const g=games[cur];if(ent.kind){const n=ent.old?ent.i:g.rounds.length,p=wpts(ent);g.rounds[n]=g.players.map((_,i)=>i===ent.who?p:0);g.left??=[];g.left[n]={w:ent.who,v:ent.v.map((x,i)=>ent.kind==='skip'&&i===ent.who?0:parseInt(x,10)||0)};if(!hit(g))g.on=false;save(g);close();return render()}if(ent.turn){const L=ent.pm?before(g):[],T=tot({...g,rounds:ent.old?g.rounds.slice(0,ent.idx):g.rounds});g.rounds.splice(ent.old?ent.idx:g.rounds.length,ent.old?1:0,g.players.map((p,i)=>i===ent.i?parseInt(ent.v[0],10)||0:L.includes(p)?-Math.min(1000,T[i]):0));if(!hit(g))g.on=false;save(g);close();return render()}g.rounds[ent.old?ent.i:g.rounds.length]=ent.v.map(x=>parseInt(x,10)||0);if(!hit(g))g.on=false;save(g);close();render()},
-  delr:()=>{const g=games[cur];g.rounds.splice(ent.i,1);g.left?.splice(ent.i,1);if(!hit(g))g.on=false;save(g);close();render()},
+  next:()=>{if(ent.kind==='jass')return act.jside((ent.at+1)%ent.v.length);do ent.at=(ent.at+1)%ent.v.length;while(ent.kind==='skip'&&ent.at===ent.who);sheet()},
+  saver:()=>{const g=games[cur];delete g.first;if(ent.kind==='jass'){if(ent.match==null&&jf(ent).includes(null))return $('jerr').textContent=g.players.length>2?'Trag die Stichpunkte ein, nur einer darf frei bleiben. Oder tipp auf Matsch.':'Trag zuerst die Stichpunkte ein oder tipp auf Matsch.';const n=ent.old?ent.i:g.rounds.length,v=jv(ent),q=g.players.map((_,i)=>v[2]?(v[2]-1===i?257:0):jp(v,i));g.rounds[n]=jrow(v,g.players.length);g.left??=[];g.left[n]={w:q.indexOf(Math.max(...q)),v};if(!hit(g))g.on=false;save(g);close();return render()}if(ent.kind){const n=ent.old?ent.i:g.rounds.length,p=wpts(ent);g.rounds[n]=g.players.map((_,i)=>i===ent.who?p:0);g.left??=[];g.left[n]={w:ent.who,v:ent.v.map((x,i)=>ent.kind==='skip'&&i===ent.who?0:parseInt(x,10)||0)};if(!hit(g))g.on=false;save(g);close();return render()}if(ent.turn){const L=ent.pm?before(g):[],T=tot({...g,rounds:ent.old?g.rounds.slice(0,ent.idx):g.rounds});g.rounds.splice(ent.old?ent.idx:g.rounds.length,ent.old?1:0,g.players.map((p,i)=>i===ent.i?parseInt(ent.v[0],10)||0:L.includes(p)?-Math.min(1000,T[i]):0));if(!hit(g))g.on=false;save(g);close();return render()}g.rounds[ent.old?ent.i:g.rounds.length]=ent.v.map(x=>parseInt(x,10)||0);if(!hit(g))g.on=false;save(g);close();render()},
+  delr:()=>{const g=games[cur];delete g.first;g.rounds.splice(ent.i,1);g.left?.splice(ent.i,1);if(!hit(g))g.on=false;save(g);close();render()},
   done:()=>{games[cur].done=true;save(games[cur]);go('game')},
   on:()=>{games[cur].on=true;save(games[cur]);render()},
-  reopen:()=>{const g=games[cur];if(g.mode==='q'){g.won=null;g.out=[];delete g.sol}else if(g.won!=null){g.won=null;g.rounds.pop()}g.done=false;if(g.mode==='y')g.yv=2;g.on=!!hit(g);save(g);render()},
+  reopen:()=>{const g=games[cur];delete g.first;if(g.mode==='q'){g.won=null;g.out=[];delete g.sol}else if(g.won!=null){g.won=null;g.rounds.pop()}g.done=false;if(g.mode==='y')g.yv=2;g.on=!!hit(g);save(g);render()},
   ynext:()=>{const g=games[cur],S=series(g),n=S[rd(g)];if(!g.done){g.done=true;save(g)}if(n){cur=n.id;ysel=null;return go('game')}act.again()},
   ysel:v=>{ysel=+v;render()},yopen:v=>{const p=games[cur].players[pick(games[cur])];cur=v;go('game');const k=games[v].players.indexOf(p);if(k>=0){ysel=k;render()}},
   again:()=>{const g=games[cur],c=g.players.map((_,i)=>g.cols?.[i]??i%12),t=a=>[...a.slice(1),a[0]];start({...g,ser:g.mode==='y'&&g.yv===2&&series(g).length<6?serOf(g):null,players:t(g.players),cols:t(c),...(g.teams?{teams:t(g.teams)}:{})})},
