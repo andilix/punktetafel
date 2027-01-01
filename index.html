@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Punktetafel</title>
-<meta name="description" content="Punktezähler für Skip-Bo, Tutto, UNO und Yahtzee, bunt gestaltet mit Spielfiguren, Karten und Würfeln auf petrolfarbenem Grund. Man trägt Züge oder Runden ein, merkt sich Spieler mit eigenen Farben, sieht Statistiken je Spiel und gesamt und speichert leere Spielezettel als PDF zum Ausdrucken. Auch: Spielstand, Scoreboard, score keeper.">
+<meta name="description" content="Punktezähler für Skip-Bo, Tutto, UNO und Yatzee, bunt gestaltet mit Spielfiguren, Karten und Würfeln auf petrolfarbenem Grund. Man trägt Züge oder Runden ein, merkt sich Spieler mit eigenen Farben, sieht Statistiken je Spiel und gesamt und speichert leere Spielezettel als PDF zum Ausdrucken. Auch: Spielstand, Scoreboard, score keeper.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d4650"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
@@ -93,7 +93,7 @@ input[type=file]{padding:10px}
 .yt td{padding:3px 4px}.yt td:first-child{font-size:16px;padding:10px 8px 10px 0;position:sticky;left:0;background:var(--card);z-index:1}.yt .s td{background:#f3e6cb;font-weight:700}.yt .s td:first-child{padding-left:8px;background:#f3e6cb}.yt .cb{min-width:52px}.yt .nx{background:var(--sun)!important}.yt tr+tr td{border-top:1px solid var(--line)}
 .dk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 12px}.dk button{padding:5px;background:#f3e6cb;min-height:52px;display:grid;place-items:center}.dk svg{width:100%;max-width:44px}
 .ds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 0;background:#0d7c8c;border-radius:16px;padding:8px 12px}.ds button{background:none;box-shadow:none;padding:2px;min-height:50px;display:grid;place-items:center}.ds svg{width:46px}.ds i{width:42px;height:42px;border:2px dashed #ffffff80;border-radius:10px}
-.yc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;grid-auto-flow:column;grid-template-rows:repeat(7,auto)}.yc button:nth-child(n+7){grid-column:2}dialog .split{margin-top:10px}.yc button{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 12px;background:#f3e6cb;font-weight:700;text-align:left}.yc b{font:600 21px var(--hand)}.yc .g{background:#bfe6c9}.yc .cur{outline:3px solid #0d7c8c}.yc button[disabled]{opacity:.35;box-shadow:none}
+.yc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;grid-auto-flow:column;grid-template-rows:repeat(9,auto)}.yc button:nth-child(n+7){grid-column:2}dialog .split{margin-top:10px}.yc button{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 12px;background:#f3e6cb;font-weight:700;text-align:left}.yc b{font:600 21px var(--hand)}.yc .g{background:#bfe6c9}.yc .cur{outline:3px solid #0d7c8c}.yc button[disabled]{opacity:.35;box-shadow:none}
 .qr{display:block;width:min(240px,100%);margin:14px auto;background:#fff;border-radius:14px;padding:12px}.qr svg{width:100%;height:auto}
 .paper{background:#fff;border-radius:6px;box-shadow:0 8px 0 #0003;width:100%;max-width:420px;margin:16px auto;height:auto}
 .win{position:relative;overflow:hidden;background:var(--sun);color:#3a2500;border-radius:24px;padding:18px;margin:14px 0;text-align:center;box-shadow:0 6px 0 #c98a0c}
@@ -142,12 +142,14 @@ dialog .top button{background:#f3e6cb}
 const $=i=>document.getElementById(i),app=$('app'),dlg=$('dlg'),KEY='punktetafel1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=n=>String(n).replace('-','−');
-const PRE=[{n:'Tutto',i:'tutto',mode:'t',low:false,target:6000},{n:'UNO',i:'farb',mode:'r',low:false,target:500,h:'uno'},{n:'Skip-Bo',i:'skip',mode:'r',low:false,target:500,h:'skip'},{n:'Yahtzee',i:'yah',mode:'y',low:false,target:0,h:'yah'}].sort((a,b)=>a.n.localeCompare(b.n,'de')); /* nur gewünschte Spiele */
+const PRE=[{n:'Tutto',i:'tutto',mode:'t',low:false,target:6000},{n:'UNO',i:'farb',mode:'r',low:false,target:500,h:'uno'},{n:'Skip-Bo',i:'skip',mode:'r',low:false,target:500,h:'skip'},{n:'Yatzee',i:'yah',mode:'y',low:false,target:0,h:'yah'}].sort((a,b)=>a.n.localeCompare(b.n,'de')); /* nur gewünschte Spiele */
 /* Spiele, bei denen der Rundensieger alle Punkte bekommt */
 const kind=g=>g.mode!=='r'||g.low?'':{uno:'uno','skip-bo':'skip'}[String(g.name).toLowerCase()]||'';
-const OLD={yahtzee:'yah','skip-bo':'skip',tutto:'tutto',jassen:'jass',uno:'farb',skyjo:'grid','6 nimmt!':'six','rommé':'run',wizard:'hat','tischfußball':'foos',tischtennis:'bat'};
-let games={},view='home',cur=null,draft=null,ent=null,ask=null,db=null,ready=false,note='',zet={g:0,n:4,names:[],rules:true},tab='',yr='',du=[],ret='home',hTab='',evId=null,pal=-1,dl=null;
+const OLD={yatzee:'yah','skip-bo':'skip',tutto:'tutto',jassen:'jass',uno:'farb',skyjo:'grid','6 nimmt!':'six','rommé':'run',wizard:'hat','tischfußball':'foos',tischtennis:'bat'};
+let games={},view='home',cur=null,draft=null,ent=null,ask=null,db=null,ready=false,note='',zet={g:0,n:4,r:6,names:[],rules:true},tab='',yr='',du=[],ret='home',hTab='',evId=null,pal=-1,dl=null;
 try{games=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const nam=n=>n==='Yah'+'tzee'?'Yatzee':n; /* frühere Schreibweise */
+for(const k in games)if(games[k].name)games[k].name=nam(games[k].name);
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(games))}catch(e){}};
 
 /* Speichern: sofort lokal, dann Datenbank. Neuerer Stand gewinnt. */
@@ -191,30 +193,32 @@ async function connect(){
     s.docs.forEach(d=>{const x=d.data();let g;try{g=clean(d.id,JSON.parse(x.json),true)}catch(e){return}
       if(!g)return;
       seen[d.id]=g.updated;
-      if(!games[d.id]||games[d.id].updated<g.updated||(games[d.id].updated===g.updated&&games[d.id].mode!==g.mode)){g.id=d.id;games[d.id]=g;dirty.delete(d.id);ch=true}});
+      if(!games[d.id]||games[d.id].updated<g.updated||(games[d.id].updated===g.updated&&(games[d.id].mode!==g.mode||games[d.id].yv!==g.yv))){g.id=d.id;games[d.id]=g;dirty.delete(d.id);ch=true}});
     if(!s.metadata?.fromCache){ready=true;for(const id in games)if(!(seen[id]>=games[id].updated))dirty.add(id);flush()}
     if(ch){local();if(view!=='new'&&document.activeElement?.id!=='f-new')render()}
   },()=>{note='Online-Speicher nicht erreichbar. Der Stand liegt auf diesem Gerät.';foot()});
 }
 
-/* Yahtzee: je Zug steht in g.left {w:Spieler, v:[Feld, Punkte, Extra-Yahtzee, fünf Würfel]} */
-const YC=['Einser','Zweier','Dreier','Vierer','Fünfer','Sechser','Dreierpasch','Viererpasch','Full House','Kleine Straße','Große Straße','Yahtzee','Chance'];
+/* Yatzee: je Zug steht in g.left {w:Spieler, v:[Feld, Punkte, Extra-Yatzee, fünf Würfel]} */
+const YC=['1er','2er','3er','4er','5er','6er','3 Gleiche','4 Gleiche','House','Kleine Reihe','Große Reihe','Yatzee','Chance','1 Paar','2 Paare'];
+/* yv 2: Block mit 15 Feldern in der Reihenfolge des Piatnik-Blatts; ältere Spiele haben 13 */
+const LOW=g=>g.yv===2?[13,14,6,7,8,9,10,12,11]:[6,7,8,9,10,11,12],CATS=g=>[0,1,2,3,4,5,...LOW(g)];
 const ycard=(g,i,skip=-1)=>{const m={};g.rounds.forEach((_,k)=>{const q=g.left?.[k];if(k!==skip&&q&&k%g.players.length===i)m[q.v[0]]={k,p:q.v[1]||0,x:q.v[2]||0}});return m};
 const yup=m=>[0,1,2,3,4,5].reduce((a,c)=>a+(m[c]?.p||0),0);
 const ypts=(c,d)=>{const n=[0,0,0,0,0,0];d.forEach(x=>n[x-1]++);const sum=d.reduce((a,b)=>a+b,0),mx=Math.max(...n),has=(...a)=>a.every(x=>n[x-1]);
-  return c<6?n[c]*(c+1):c===6?(mx>2?sum:0):c===7?(mx>3?sum:0):c===8?(n.includes(3)&&n.includes(2)?25:0):c===9?(has(1,2,3,4)||has(2,3,4,5)||has(3,4,5,6)?30:0):c===10?(has(1,2,3,4,5)||has(2,3,4,5,6)?40:0):c===11?(mx===5?50:0):sum};
-/* erlaubte Felder mit Punkten, samt Joker-Regel für weitere Yahtzees */
+  return c<6?n[c]*(c+1):c===6?(mx>2?sum:0):c===7?(mx>3?sum:0):c===8?(n.includes(3)&&n.includes(2)?25:0):c===9?(has(1,2,3,4)||has(2,3,4,5)||has(3,4,5,6)?30:0):c===10?(has(1,2,3,4,5)||has(2,3,4,5,6)?40:0):c===11?(mx===5?50:0):c===13?(mx>1?sum:0):c===14?(n.filter(x=>x>1).length>1?sum:0):sum};
+/* erlaubte Felder mit Punkten, samt Joker-Regel für weitere Yatzees */
 function yopts(g,m,d){
-  const free=YC.map((_,c)=>c).filter(c=>!m[c]),joker=g.yx!==false&&d.length===5&&d.every(x=>x===d[0])&&!!m[11],x=joker&&m[11].p===50?1:0,o={};
+  const free=CATS(g).filter(c=>!m[c]),joker=g.yx!==false&&d.length===5&&d.every(x=>x===d[0])&&!!m[11],x=joker&&m[11].p===50?1:0,o={};
   let ok=free;if(joker){const u=d[0]-1,low=free.filter(c=>c>5);ok=free.includes(u)?[u]:low.length?low:free}
-  free.forEach(c=>{o[c]={ok:ok.includes(c),p:d.length<5?null:joker&&c===8?25:joker&&c===9?30:joker&&c===10?40:ypts(c,d)}});return {o,x,joker};
+  free.forEach(c=>{o[c]={ok:ok.includes(c),p:d.length<5?null:joker&&c===8?25:joker&&c===9?30:joker&&c===10?40:joker&&c===14?5*d[0]:ypts(c,d)}});return {o,x,joker};
 }
 const tot=g=>g.players.map((_,i)=>g.rounds.reduce((a,r)=>a+(+r[i]||0),0)+(g.mode==='y'&&yup(ycard(g,i))>62?35:0));
 const best=(g,t=tot(g))=>g.low?Math.min(...t):Math.max(...t);
 const lead=g=>{if(g.won!=null)return[g.players[g.won]];const t=tot(g),b=best(g,t);return g.players.filter((_,i)=>t[i]===b)};
 const turn=g=>g.rounds.length%g.players.length,turns=g=>{const o=[],n=g.players.length;g.rounds.forEach((x,i)=>{const k=i/n|0;o[k]=(o[k]||x.map(()=>0)).map((v,j)=>v+(+x[j]||0))});return o};
 const last=g=>g.fin&&g.rounds.length%g.players.length>0&&tot(g).some(x=>x>=g.target);
-const hit=g=>g.mode==='y'?g.rounds.length>=13*g.players.length:!(g.fin&&g.rounds.length%g.players.length)&&g.target&&g.rounds.length&&tot(g).some(x=>x>=g.target);
+const hit=g=>g.mode==='y'?g.rounds.length>=CATS(g).length*g.players.length:!(g.fin&&g.rounds.length%g.players.length)&&g.target&&g.rounds.length&&tot(g).some(x=>x>=g.target);
 const list=()=>Object.values(games).filter(g=>!g.deleted).sort((a,b)=>b.updated-a.updated);
 const day=t=>new Date(t).toLocaleDateString('de-AT',{day:'numeric',month:'short',year:'numeric'});
 const join=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a[a.length-1];
@@ -351,7 +355,7 @@ function clean(id,o,live){
   if(o.pl)return o.pl.n?{...z,deleted:true,pl:{n:S(o.pl.n,20),c:ci(o.pl.c),x:!!o.pl.x}}:null;
   if(o.ev)return {...z,deleted:true,ev:{t:I(o.ev.t),open:!!live&&!!o.ev.open,x:!!o.ev.x}};
   const p=AR(o.players).map(x=>S(x,200)),n=p.length;if(n<2||n>12||!Array.isArray(o.rounds))return null;
-  const g={...z,players:p,rounds:o.rounds.map(x=>p.map((_,i)=>I(AR(x)[i]))),name:S(o.name),mode:['r','c','t','y'].includes(o.mode)?o.mode:'r',low:!!o.low,target:I(o.target),tutto:!!o.tutto,fin:!!o.fin,...(o.mode==='y'?{yx:o.yx!==false}:{}),clock:I(o.clock),done:!!o.done,on:!!o.on,deleted:!!o.deleted,created:I(o.created),eve:o.eve?S(o.eve,60):null};
+  const g={...z,players:p,rounds:o.rounds.map(x=>p.map((_,i)=>I(AR(x)[i]))),name:nam(S(o.name)),mode:['r','c','t','y'].includes(o.mode)?o.mode:'r',low:!!o.low,target:I(o.target),tutto:!!o.tutto,fin:!!o.fin,...(o.mode==='y'?{yx:o.yx!==false,...(I(o.yv)===2?{yv:2}:{})}:{}),clock:I(o.clock),done:!!o.done,on:!!o.on,deleted:!!o.deleted,created:I(o.created),eve:o.eve?S(o.eve,60):null};
   if(Array.isArray(o.left))g.left=g.rounds.map((_,i)=>{const q=o.left[i];return q&&Array.isArray(q.v)?{w:Math.min(n-1,Math.max(0,I(q.w))),v:q.v.slice(0,12).map(I)}:null});
   if(Array.isArray(o.cols))g.cols=p.map((_,i)=>ci(o.cols[i]));
   if(o.won!=null&&I(o.won)>=0&&I(o.won)<n)g.won=I(o.won);
@@ -402,7 +406,7 @@ function awards(l,dec){
   const top=k=>{const m=Math.max(0,...l.map(x=>x[k]));return m?[l.filter(x=>x[k]===m).map(x=>x.p),m]:null},hs=Math.max(0,...l.map(x=>x.hi));
   const se=top('max'),z=top('zug'),kl=top('kl'),pe=top('nul'),st=top('n'),rb=top('rb'),yz=top('yz'),yb=top('yb'),rw=top('rw'),zk=(n,a,b)=>dec(n)+' '+(n===1?a:b);
   return [['serie','Drei in Folge',se&&se[1]>2?[se[0],se[1]+' Siege am Stück']:null,'Gewinne dreimal hintereinander'],
-   ...(tab==='Yahtzee'?[['zug','Würfelglück',yz&&[yz[0],zk(yz[1],'Yahtzee','Yahtzees')],'Würfle einen Yahtzee'],['krone','Bonusjäger',yb&&[yb[0],yb[1]+' mal den Bonus geholt'],'Schaff oben 63 Punkte']]:tab&&tab!=='Tutto'?[['zug','Beste Runde',rb&&[rb[0],dec(rb[1])+' Punkte'],'Gewinne eine Runde'],['krone','Rundenkönig',rw&&[rw[0],zk(rw[1],'Runde','Runden')+' gewonnen'],'Gewinne die meisten Runden']]:[['zug','Bester Zug',z&&[z[0],dec(z[1])+' Punkte'],'Hol Punkte bei Tutto']]),
+   ...(tab==='Yatzee'?[['zug','Würfelglück',yz&&[yz[0],zk(yz[1],'Yatzee','Yatzees')],'Würfle einen Yatzee'],['krone','Bonusjäger',yb&&[yb[0],yb[1]+' mal den Bonus geholt'],'Schaff oben 63 Punkte']]:tab&&tab!=='Tutto'?[['zug','Beste Runde',rb&&[rb[0],dec(rb[1])+' Punkte'],'Gewinne eine Runde'],['krone','Rundenkönig',rw&&[rw[0],zk(rw[1],'Runde','Runden')+' gewonnen'],'Gewinne die meisten Runden']]:[['zug','Bester Zug',z&&[z[0],dec(z[1])+' Punkte'],'Hol Punkte bei Tutto']]),
    ...(tab==='Tutto'||!tab?[['klee','Glückskleeblatt',kl&&[kl[0],zk(kl[1],'Sieg','Siege')+' mit Kleeblatt'],'Gewinne mit der Kleeblatt-Karte']]:[]),
    ...(tab&&tab!=='Tutto'?[]:[['pech','Pechvogel',pe&&[pe[0],zk(pe[1],'Zug','Züge')+' ohne Punkte'],'Zum Glück noch niemand']]),
    ...(tab?[['hoch','Gipfelstürmer',hs&&!l.low?[l.filter(x=>x.hi===hs).map(x=>x.p),dec(hs)+' Punkte am Ende']:null,'Höchster Endstand']]:[]),
@@ -435,7 +439,7 @@ function stats(){
   ${ys.length?`<div class="tabs">${press('yr','',!yr,'Alle Jahre')}${ys.map(y=>press('yr',y,+yr===y,y)).join('')}</div>`:''}
   ${l.length?`<h2>${gs.length} ${gs.length===1?'Spiel':'Spiele'} beendet</h2><div class="sl">
   ${l.map(x=>`<div class="card st" style="--c:${COL[x.c]}"><h3>${mee(COL[x.c],'')}<span>${esc(x.p)}</span><b>${x.w}</b><small>${x.w===1?'Sieg':'Siege'}</small></h3><div class="q"><i style="width:${x.w/x.n*100}%"></i></div>
-   <dl>${f('Gespielt',x.n)}${f('Gewonnen',pc(x.w,x.n))}${f('Längste Serie',x.max)}${tab?f('Schnitt pro Spiel',dec(x.sum/x.n))+f('Bester Endstand',dec(x.hi))+(x.z?f('Bester Zug',dec(x.zug))+f('Züge ohne Punkte',pc(x.nul,x.z)):'')+(x.rn?f('Gewonnene Runden',x.rw+' von '+x.rn)+f('Beste Runde',dec(x.rb)):'')+(x.yn?f('Yahtzees',x.yz)+f('Bonus oben',x.yb+' von '+x.yn):''):(Object.keys(x.by).length>1?Object.entries(x.by).map(([n,b])=>f(esc(n),b[0]+' von '+b[1])).join(''):'')}</dl></div>`).join('')}</div>
+   <dl>${f('Gespielt',x.n)}${f('Gewonnen',pc(x.w,x.n))}${f('Längste Serie',x.max)}${tab?f('Schnitt pro Spiel',dec(x.sum/x.n))+f('Bester Endstand',dec(x.hi))+(x.z?f('Bester Zug',dec(x.zug))+f('Züge ohne Punkte',pc(x.nul,x.z)):'')+(x.rn?f('Gewonnene Runden',x.rw+' von '+x.rn)+f('Beste Runde',dec(x.rb)):'')+(x.yn?f('Yatzees',x.yz)+f('Bonus oben',x.yb+' von '+x.yn):''):(Object.keys(x.by).length>1?Object.entries(x.by).map(([n,b])=>f(esc(n),b[0]+' von '+b[1])).join(''):'')}</dl></div>`).join('')}</div>
   <h2>Auszeichnungen</h2><div class="aw">${awards(l,dec)}</div>
   <h2>Vergleich</h2><div class="sl">${l.length>1?duel(gs,l):''}${champs(all)}</div>`
   :`<div class="card"><span class="lab">Noch keine Zahlen</span><p>Die Statistik füllt sich, sobald ein Spiel${tab?' '+esc(tab):''} beendet ist.</p></div>`}`;
@@ -459,12 +463,12 @@ const helpUno=(c,ol)=>`<div class="sl">${c('Ziel','<p>Werde deine Karten als Ers
   <div class="card"><span class="lab">Die Karten</span>${rows([['Aussetzen','#d63f2b','⊘',34,'Der nächste Spieler ist nicht dran.'],['Retour','#2c8550','⇄',32,'Die Richtung wechselt. Zu zweit wirkt die Karte wie Aussetzen.'],['Zieh zwei','#2268c8','+2',26,'Der nächste Spieler zieht zwei Karten und setzt aus.'],['Farbwahl','#17191a','★',32,'Passt immer. Du bestimmst, mit welcher Farbe es weitergeht.'],['Zieh vier','#7a49b3','+4',26,'Du wählst die Farbe, der Nächste zieht vier Karten und setzt aus. Legen darfst du sie nur, wenn du keine Karte in der liegenden Farbe hast.']])}</div>
   ${c('Gut zu wissen','<p>Eine +2 mit einer weiteren +2 zu beantworten, ist eine beliebte Hausregel, steht aber nicht in der Anleitung. Macht das vorher aus.</p>')}`;
 const helpYah=(c,ol)=>{const w=(t,d,p)=>`<div class="rc" style="grid-template-columns:minmax(0,1fr) auto;gap:8px"><div><b>${t}</b><div style="display:flex;gap:3px;margin-top:5px">${d.map(die).join('').replace(/<svg /g,'<svg style="width:28px" ')}</div></div><b>${p}</b></div>`;
-return `<div class="sl">${c('Ziel','<p>Fülle mit fünf Würfeln deine 13 Felder und hol dabei die meisten Punkte. Das Spiel ist auch als Kniffel bekannt.</p>')}
+return `<div class="sl">${c('Ziel','<p>Fülle mit fünf Würfeln deine 15 Felder und hol dabei die meisten Punkte. Die Felder entsprechen dem Yatzee-Block von Piatnik. Kniffel funktioniert ähnlich.</p>')}
   ${c('Dein Zug',ol(['Wirf alle fünf Würfel.','Lass liegen, was dir gefällt, und wirf den Rest noch einmal. Das geht höchstens zweimal, also insgesamt drei Würfe.','Füll danach genau ein freies Feld aus. Passt nichts, streichst du eines mit 0 Punkten.']))}
-  ${c('Oberer Block','<p>Bei Einsern bis Sechsern zählen nur die Würfel mit dieser Zahl. Drei Vierer bringen also 12 Punkte.</p><p>Hast du oben zusammen mindestens 63 Punkte, gibt es 35 Punkte Bonus. Das schaffst du zum Beispiel mit drei Stück von jeder Zahl.</p>')}
-  ${c('Unterer Block',w('Dreierpasch',[4,4,4,2,6],'20')+w('Viererpasch',[5,5,5,5,1],'21')+w('Full House',[3,3,3,6,6],'25')+w('Kleine Straße',[2,3,4,5,2],'30')+w('Große Straße',[2,3,4,5,6],'40')+w('Yahtzee',[6,6,6,6,6],'50')+w('Chance',[1,3,4,6,6],'20')+'<p><small>Bei Dreierpasch, Viererpasch und Chance zählen alle Augen zusammen, die anderen haben feste Punkte.</small></p>')}
-  ${c('Noch ein Yahtzee','<p>Steht in deinem Yahtzee-Feld schon 50, bekommst du für jeden weiteren 100 Punkte extra. Hast du das Feld gestrichen, gibt es den Bonus nicht.</p><p>Eintragen musst du den Wurf trotzdem: zuerst oben bei seiner Zahl. Ist das Feld voll, gilt er unten als Joker, auch für Full House und Straßen. Die App zeigt nur die erlaubten Felder.</p><p>Ihr spielt ohne diese Regel? Dann wähl beim Start „Ohne Extra“.</p>')}
-  ${c('Spielende','<p>Sind alle Felder voll, gewinnt, wer insgesamt die meisten Punkte hat.</p>')}</div>`};
+  ${c('Oben','<p>Bei 1er bis 6er zählen nur die Würfel mit dieser Zahl. Drei Vierer bringen also 12 Punkte.</p><p>Hast du oben zusammen 63 Punkte oder mehr, gibt es 35 Punkte Bonus. Das schaffst du zum Beispiel mit drei Stück von jeder Zahl.</p>')}
+  ${c('Unten',w('1 Paar',[4,4,1,2,6],'17')+w('2 Paare',[3,3,5,5,2],'18')+w('3 Gleiche',[4,4,4,2,6],'20')+w('4 Gleiche',[5,5,5,5,1],'21')+w('House',[3,3,3,6,6],'25')+w('Kleine Reihe',[2,3,4,5,2],'30')+w('Große Reihe',[2,3,4,5,6],'40')+w('Chance',[1,3,4,6,6],'20')+w('Yatzee',[6,6,6,6,6],'50')+'<p><small>Bei Paaren, Gleichen und Chance zählt alles: Du rechnest alle fünf Würfel zusammen. Die anderen Felder haben feste Punkte.</small></p>')}
+  ${c('Noch ein Yatzee','<p>Auf dem Block gibt es dafür nichts extra. Wollt ihr es trotzdem, wähl beim Start „100 Bonus und Joker“: Steht im Yatzee-Feld schon 50, bringt jeder weitere 100 Punkte dazu. Den Wurf trägst du dann zuerst oben bei seiner Zahl ein. Ist das Feld voll, gilt er unten als Joker, auch für House und Reihen.</p>')}
+  ${c('Spielende','<p>Sind alle Felder voll, gewinnt, wer das höchste Total hat.</p>')}</div>`};
 const helpSkip=(c,ol)=>`<div class="sl">${c('Ziel','<p>Leere als Erster deinen Spielerstapel. Über mehrere Runden gewinnt, wer zuerst 500 Punkte hat.</p>')}
   ${c('Vorbereitung','<p>Zu zweit bis zu viert bekommt jeder 30 Karten als Spielerstapel, zu fünft oder sechst 20. Deck nur die oberste Karte auf. Für ein kürzeres Spiel nehmt ihr weniger Karten.</p>')}
   ${c('Dein Zug',ol(['Füll deine Hand auf fünf Karten auf.','Leg Karten auf die Ablegestapel in der Mitte. Jeder beginnt mit 1 und geht der Reihe nach bis 12.','Du darfst von der Hand, vom Spielerstapel und von deinen Hilfsstapeln legen, jeweils die oberste Karte.','Sind alle fünf Handkarten weg, zieh fünf neue und spiel weiter.','Zum Schluss legst du eine Handkarte auf einen deiner Hilfsstapel. Damit ist dein Zug vorbei.']))}
@@ -476,7 +480,7 @@ function help(){
   return `<div class="top">${back.replace('"home"','"hback"')}<h1>Anleitung</h1></div><div class="tabs">${PRE.map(p=>press('ht',p.h||'',hTab===(p.h||''),p.n)).join('')}${press('ht','app',hTab==='app','Die App')}</div>
   ${hTab==='uno'?helpUno(c,ol):hTab==='skip'?helpSkip(c,ol):hTab==='yah'?helpYah(c,ol):hTab?`<div class="sl">${c('Spiel starten',ol(['Tipp auf „Neues Spiel“ und trag die Namen in Sitzreihenfolge ein. Gespeicherte Spieler tippst du nur an.','Tipp auf eine Figur, um die Farbe zu wählen.','Lege fest, wer beginnt: mit dem Pfeil nach oben schieben oder auslosen.','Wähle, bei wie vielen Punkten Schluss ist und ob ihr die Runde fertig spielt.']))}
   ${c('Punkte eintragen',ol(['Unten steht, wer dran ist. Tipp darauf.','Zähl die Punkte mit den Schnelltasten zusammen oder tipp sie ein.','„Mal 2“ verdoppelt die Zahl, die gerade dasteht.','„Plus/Minus“ trägt 1000 Punkte ein und zieht sie dem Führenden ab.','„Null oder Stop“ beendet den Zug ohne Punkte.']))}
-  ${c('Yahtzee','<p>Tipp auf „… ist dran“ und dann auf deine fünf Würfel. Die App zeigt bei jedem freien Feld, wie viele Punkte es bringt. Tipp auf das Feld, fertig. Bonus und Summen rechnet sie selbst.</p>')}
+  ${c('Yatzee','<p>Tipp auf „… ist dran“ und dann auf deine fünf Würfel. Die App zeigt bei jedem freien Feld, wie viele Punkte es bringt. Tipp auf das Feld, fertig. Bonus und Summen rechnet sie selbst.</p>')}
   ${c('UNO und Skip-Bo','<p>Nach jeder Runde tippst du auf „Runde eintragen“ und wählst, wer gewonnen hat. Dann gibst du ein, was die anderen noch übrig haben. Die Punkte rechnet die App aus.</p>')}
   ${c('Teams','<p>Wähle beim Start „In Teams“ und tipp auf „Team 1“, um jemanden umzusetzen. Das Team sammelt gemeinsam, bei Tutto wird abwechselnd gewürfelt. In der Statistik zählt jede Person einzeln, der Endstand ist der des Teams.</p>')}
   ${c('Zuguhr','<p>Gibt es bei Tutto. Die Zeit wählst du beim Start. Beim ersten Zug drückst du auf „Start“, danach läuft die Uhr nach jedem Eintrag von selbst neu. Ist die Zeit um, entscheidet ihr, was passiert.</p>')}
@@ -485,7 +489,7 @@ function help(){
   ${c('Sicherung','<p>Speichere ab und zu eine Datei mit allen Spielen. Beim Einlesen kommt nur dazu, was fehlt oder gelöscht wurde.</p>')}
   ${c('Vertippt?','<p>Tipp in der Tabelle „Runden“ auf die falsche Zahl und ändere sie. „Letzten Zug zurück“ löscht den letzten Eintrag ganz.</p>')}
   ${c('Statistik','<p>Tipp am Ende auf „Spiel beenden“, denn nur beendete Spiele zählen. Du kannst nach Spiel und Jahr filtern und zwei Spieler vergleichen.</p>')}
-  ${c('Zettel drucken','<p>Unter „Zettel“ wählst du Spiel und Spielerzahl und speicherst die Vorlage als PDF. Öffne das PDF und drucke es aus.</p>')}
+  ${c('Zettel drucken','<p>Unter „Zettel“ wählst du Spiel und Spielerzahl und speicherst die Vorlage als PDF. Bei Yatzee bekommt jeder sein eigenes Blatt mit Runden. Öffne das PDF und drucke es aus.</p>')}
   ${c('Auf dem Tablet','<p>Dreh das Tablet quer, dann wird der Spielstand groß.</p>')}</div>`
   :`<div class="sl">${c('Ziel','<p>Sammle mit sechs Würfeln als Erster 6000 Punkte. Wer zu viel riskiert, verliert die Punkte des Zugs.</p>')}
   ${c('Was zählt',`<div class="val"><div>${die(1)}100</div><div>${die(5)}50</div>${[[1,1000],[2,200],[3,300],[4,400],[5,500],[6,600]].map(([n,p])=>`<div class="tri"><span>${die(n).repeat(3)}</span>${p}</div>`).join('')}</div><p><small>Ein Drilling gilt nur, wenn alle drei in einem Wurf fallen.</small></p>`)}
@@ -495,8 +499,8 @@ function help(){
   <div class="sl">${c('Spielende','<p>Je nach Ausgabe ist bei 6000 Punkten sofort Schluss, oder ihr spielt die Runde fertig, bis alle gleich oft dran waren. Dann gewinnt, wer am meisten hat. Beides kannst du beim Start einstellen.</p>')}
   ${c('Gut zu wissen','<p>Führst du selbst und ziehst Plus/Minus, wird niemandem etwas abgezogen. Nach der älteren Anleitung setzt du dann aus. Macht euch das vor dem Spiel aus.</p>')}</div>`}`;
 }
-const RULE={yah:[['Pro Zug bis zu drei Würfe mit fünf Würfeln','Nach jedem Wurf beliebige Würfel liegen lassen','Nach jedem Zug genau ein Feld ausfüllen','Passt nichts: ein Feld mit 0 streichen','Nach 13 Runden ist Schluss'],
-  ['Kleine Straße: vier Zahlen der Reihe nach','Große Straße: fünf Zahlen der Reihe nach','Full House: Drilling und Paar','Extra-Yahtzee: nur wenn im Feld schon 50 steht','Bonus: oben im Schnitt dreimal jede Zahl']],
+const RULE={yah:[['Pro Zug bis zu drei Würfe mit fünf Würfeln','Nach jedem Wurf beliebige Würfel liegen lassen','Nach jedem Zug genau ein Feld ausfüllen','Passt nichts: ein Feld mit 0 streichen','Nach 15 Feldern ist die Runde zu Ende'],
+  ['Alles zählt: alle fünf Würfel zusammenzählen','House: drei gleiche und ein Paar','Kleine Reihe: vier Zahlen der Reihe nach','Große Reihe: fünf Zahlen der Reihe nach','Bonus: oben im Schnitt dreimal jede Zahl']],
  tutto:[['1 zählt 100, 5 zählt 50','Drilling: Augenzahl mal 100, drei Einser 1000','Tutto: alle sechs Würfel haben gezählt','Stop: Zug vorbei, keine Punkte','Bonus: bei Tutto Kartenwert dazu'],
      ['Mal 2: bei Tutto Punkte des Zugs verdoppeln','Feuerwerk: würfeln bis zur Niete, Punkte zählen','Plus/Minus: bei Tutto +1000, Führender -1000','Straße: 1 bis 6 geschafft, 2000 Punkte','Kleeblatt: zweimal Tutto gewinnt das Spiel']],
  farb:[['Rundensieg: wer zuerst keine Karten mehr hat','Er bekommt die Punkte aller übrigen Karten','Zahlenkarten: aufgedruckter Wert','Aktionskarten: je 20 Punkte','Joker und +4: je 50 Punkte'],
@@ -515,7 +519,7 @@ function pen(z,W,H){
   const a=ART[z.p.i],ziel=z.p.mode!=='y';
   k.R(M,10,W-2*M,22,P,5);k.R(M+3,12.500,17,17,a[0],4);k.I(M+4.500,14,14,14,40,40,a[1]);k.F(M+25,25.500,z.p.n,11.500,'left',D);
   const box=(x,w,t)=>{k.R(x,13.500,w,15,'#ffffff',2.500);k.T(x+2.500,17.300,t,7.500,'left',1,D)};
-  box(W-M-3-(ziel?28:0)-44,42,'Datum');if(ziel)box(W-M-29,26,'Ziel');
+  if(ziel){box(W-M-75,42,'Datum');box(W-M-29,26,'Ziel')}else{box(W-M-37,34,'Datum');box(W-M-101,62,'Name');const q=z.names[0];if(q){k.I(W-M-98.500,18.800,8,8,24,24,mee(COL[q.c],''));k.F(W-M-88.500,25.300,q.n,6,'left',INK,46)}}
   k.names=(x0,cw,y,h)=>{for(let i=0;i<z.n;i++){const p=z.names[i],x=x0+i*cw,m=Math.min(7,h-2.500);
     if(p&&fit(p.n,4.700,cw-m-4)<3.300){k.R(x+1.500,y+1.300,cw-3,1.400,COL[p.c],.7);k.F(x+cw/2,y+h/2+2,p.n,4.700,'center',INK,cw-2.500);continue}
     k.I(x+1.500,y+(h-m)/2,m,m,24,24,mee(p?COL[p.c]:'#ffffff',p?'':D));if(p)k.F(x+(cw+m+1)/2,y+h/2+1.600,p.n,4.700,'center',INK,cw-m-4)}};
@@ -524,21 +528,23 @@ function pen(z,W,H){
   return k;
 }
 function paperY(z){
-  const wide=z.n>6,W=wide?297:210,H=wide?210:297,k=pen(z,W,H),{o,D,P,M,L,R,T,F,I}=k,lw=wide?74:z.n>4?62:70,cw=(W-2*M-lw)/z.n,top=36;
+  const W=210,H=297,k=pen(z,W,H),{o,D,P,M,L,R,T,F,I}=k,lw=52,pw=20,x0=M+lw+pw,cw=(W-M-x0)/z.r,top=36;
   const dice=a=>a.map((n,i)=>`<g transform="translate(${i*40} 0)">${die(n).replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`).join('');
-  const rows=[['',0],['Einser',0,[1]],['Zweier',0,[2]],['Dreier',0,[3]],['Vierer',0,[4]],['Fünfer',0,[5]],['Sechser',0,[6]],['Summe oben',1,'','max. 105'],['Bonus',1,'','ab 63: 35'],['Dreierpasch',0,[4,4,4],'alle Augen'],['Viererpasch',0,[5,5,5,5],'alle Augen'],['Full House',0,[3,3,3,6,6],'25'],['Kleine Straße',0,[1,2,3,4],'30'],['Große Straße',0,[2,3,4,5,6],'40'],['Yahtzee',0,[6,6,6,6,6],'50'],['Chance',0,'','alle Augen'],['Extra-Yahtzee',1,'','je 100'],['Summe unten',1],['Gesamt',2]];
-  const h=Math.min(11.800,(H-M-(z.rules?37:0)-top)/rows.length),yE=top+rows.length*h,n=rows.length;
-  R(M,top,W-2*M,yE-top,'#ffffff',4);R(M,top,W-2*M,h,P,4);R(M,top+h/2,W-2*M,h/2,P);
-  rows.forEach(([a,kd,d,b],i)=>{if(!i)return;const y=top+i*h,mid=y+h/2;
-    if(kd===1)R(M,y,W-2*M,h,P);else if(kd===2){R(M,y,W-2*M,h,'#ffd98a',4);R(M,y,W-2*M,h/2,'#ffd98a')}else if(i%2===0)R(M,y,W-2*M,h,'#faf7f0');
-    const s=Math.min(5.800,h-2),six=i<7;
-    if(six){I(M+3,mid-s/2,s,s,40,40,dice(d));F(M+5+s,mid+1.600,a,4.600);if(z.n<5||wide)T(M+lw-2.500,mid+1,'nur '+a,7.500,'right',0,SOFT)}
-    else{F(M+3,mid+1.600,a,kd===2?5.400:4.600,'left',kd?D:INK);const q=Math.min(3.400,h-3);if(d&&(z.n<5||wide))I(M+lw-17-d.length*q,mid-q/2,d.length*q,q,d.length*40,40,dice(d));if(b)T(M+lw-2.500,mid+1,b,7.500,'right',0,SOFT)}});
-  for(let i=2;i<n;i++)L(M,top+i*h,W-M,top+i*h,.15);
-  for(let i=1;i<z.n;i++)L(M+lw+i*cw,top,M+lw+i*cw,yE,.25,D);
-  [1,7,9,16,n-1].forEach(i=>L(M,top+i*h,W-M,top+i*h,.45,D));L(M+lw,top,M+lw,yE,.45,D);
-  k.names(M+lw,cw,top,h);R(M,top,W-2*M,yE-top,'',4,D,.6);
-  if(z.rules)k.rules(yE+4);
+  const A=[['',3],...[1,2,3,4,5,6].map(n=>[n+'er',0,[n],'nur '+n+'er']),['Gesamt',1],['Bonus bei 63 oder mehr',1,'','35'],['Summe oben',2]],
+   B=[['1 Paar',0,[4,4],'alles zählt'],['2 Paare',0,[3,3,5,5],'alles zählt'],['3 Gleiche',0,[4,4,4],'alles zählt'],['4 Gleiche',0,[5,5,5,5],'alles zählt'],['House',0,[3,3,3,6,6],'25'],['Kleine Reihe',0,[1,2,3,4],'30'],['Große Reihe',0,[2,3,4,5,6],'40'],['Chance',0,'','alles zählt'],['Yatzee',0,[6,6,6,6,6],'50'],['Summe unten',1],['Summe oben',1],['Total',2]];
+  const gap=4,h=Math.min(11,(H-M-(z.rules?37.500:0)-top-gap)/(A.length+B.length));
+  const block=(rows,y0)=>{const yE=y0+rows.length*h,N=rows.length;R(M,y0,W-2*M,yE-y0,'#ffffff',4);
+    rows.forEach(([a,kd,d,b],i)=>{const y=y0+i*h,mid=y+h/2;
+      if(kd===3){R(M,y,W-2*M,h,P,4);R(M,y+h/2,W-2*M,h/2,P);T(M+lw+pw/2,mid+1.100,'Punkte',8.500,'center',1,D);for(let c=0;c<z.r;c++)F(x0+(c+.5)*cw,mid+1.400,(c+1)+'. Runde',3.900,'center',D,cw-2)}
+      else if(kd===2){R(M,y,W-2*M,h,'#ffd98a',4);R(M,y,W-2*M,h/2,'#ffd98a')}else if(kd===1)R(M,y,W-2*M,h,P);else if(i%2===0&&i)R(M,y,W-2*M,h,'#faf7f0');
+      if(kd===3)return;
+      F(M+3,mid+1.600,a,kd===2?5.200:4.600,'left',kd?D:INK,lw-5);
+      if(d){const q=d.length===1?Math.min(5.800,h-2.500):3.300;I(M+lw-2-d.length*q,mid-q/2,d.length*q,q,d.length*40,40,dice(d))}
+      if(b)T(M+lw+pw/2,mid+1.100,b,8,'center',kd,kd?D:SOFT)});
+    for(let i=1;i<N;i++)L(M,y0+i*h,W-M,y0+i*h,.15);
+    rows.forEach((q,i)=>{if(i&&(q[1]&&!rows[i-1][1]||rows[i-1][1]===3||q[1]===2))L(M,y0+i*h,W-M,y0+i*h,.45,D)});
+    for(let c=1;c<z.r;c++)L(x0+c*cw,y0,x0+c*cw,yE,.25,D);L(M+lw,y0,M+lw,yE,.15);L(x0,y0,x0,yE,.45,D);R(M,y0,W-2*M,yE-y0,'',4,D,.6);return yE};
+  const e=block(B,block(A,top)+gap);if(z.rules)k.rules(e+4);
   return {W,H,o};
 }
 function paper(z){
@@ -557,10 +563,11 @@ function paper(z){
 const AN={left:'start',center:'middle',right:'end'};
 const svgPaper=d=>`<svg class="paper" viewBox="0 0 ${d.W} ${d.H}" role="img" aria-label="Vorschau des Spielezettels">${d.o.map(a=>a[0]==='L'?`<path d="M${a[1]} ${a[2]}L${a[3]} ${a[4]}" stroke="${a[6]}" stroke-width="${a[5]}"/>`:a[0]==='R'?`<rect x="${a[1]}" y="${a[2]}" width="${a[3]}" height="${a[4]}" rx="${a[6]}" fill="${a[5]||'none'}"${a[7]?` stroke="${a[7]}" stroke-width="${a[8]}"`:''}/>`:a[0]==='I'?`<svg x="${a[1]}" y="${a[2]}" width="${a[3]}" height="${a[4]}" viewBox="0 0 ${a[5]} ${a[6]}">${a[7]}</svg>`:a[0]==='F'?`<text x="${a[1]}" y="${a[2]}" font-family='${FF}' font-size="${a[4]}" font-weight="600" text-anchor="${AN[a[5]]}" fill="${a[6]}">${esc(a[3])}</text>`:`<text x="${a[1]}" y="${a[2]}" font-family="Helvetica,Arial,sans-serif" font-size="${a[4]*.3528}" font-weight="${a[6]?700:400}" text-anchor="${AN[a[5]]}" fill="${a[7]}">${esc(a[3])}</text>`).join('')}</svg>`;
 /* Zierschrift und Bilder kommen mit 24 Punkten pro mm (rund 600 dpi) ins PDF */
-async function pdfPaper(d){
+async function pdfPaper(ds){
+  const d=ds[0];
   const p=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:d.W>d.H?'landscape':'portrait',compress:true}),Q=24,pics={};
   const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*Q);c.height=Math.ceil(h*Q);return c};
-  for(const a of d.o){
+  for(const e of ds){if(e!==d)p.addPage('a4',e.W>e.H?'landscape':'portrait');for(const a of e.o){
     if(a[0]==='L'){p.setDrawColor(a[6]);p.setLineWidth(a[5]);p.line(a[1],a[2],a[3],a[4])}
     else if(a[0]==='R'){if(a[5])p.setFillColor(a[5]);if(a[7]){p.setDrawColor(a[7]);p.setLineWidth(a[8])}const st=a[5]?(a[7]?'FD':'F'):'S';a[6]?p.roundedRect(a[1],a[2],a[3],a[4],a[6],a[6],st):p.rect(a[1],a[2],a[3],a[4],st)}
     else if(a[0]==='T'){p.setFont('helvetica',a[6]?'bold':'normal');p.setFontSize(a[4]);p.setTextColor(a[7]);p.text(a[3],a[1],a[2],{align:a[5]})}
@@ -568,20 +575,20 @@ async function pdfPaper(d){
       p.addImage(c.toDataURL('image/png'),'PNG',a[1]-(a[5]==='center'?w/2:a[5]==='right'?w-.5:.5),a[2]-a[4]*1.100,w,h,undefined,'FAST')}
     else{const key=a.slice(3).join('|');if(!pics[key]){const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${a[3]*Q}" height="${a[4]*Q}" viewBox="0 0 ${a[5]} ${a[6]}">${a[7]}</svg>`);await im.decode();const c=cv(a[3],a[4]);c.getContext('2d').drawImage(im,0,0,c.width,c.height);pics[key]=[c.toDataURL('image/png'),'b'+Object.keys(pics).length]}
       p.addImage(pics[key][0],'PNG',a[1],a[2],a[3],a[4],pics[key][1],'FAST')}
-  }
+  }}
   return p;
 }
 function zettel(){
-  const l=roster();
+  const l=roster(),y=(PRE[zet.g]||PRE[0]).mode==='y';
   return `<div class="top">${back}<h1>Spielezettel</h1></div><p>Leere Vorlage zum Ausdrucken und selber Ausfüllen.</p>
   <div class="pre ${PRE.length===4?'p2':''}">${PRE.map((p,i)=>`<button data-a="zg" data-v="${i}" aria-pressed="${zet.g===i}">${ico(p.n)}${p.n}</button>`).join('')}</div>
-  <div class="card"><span class="lab">Wie viele Spieler?</span><div class="pal" style="margin:0">${[2,3,4,5,6,7,8,9,10].map(n=>`<button data-a="zn" data-v="${n}" aria-pressed="${zet.n===n}" style="--c:${zet.n===n?'#ffc53d':'#f3e6cb'}">${n}</button>`).join('')}</div></div>
-  ${l.length?`<div class="card"><span class="lab">Namen eindrucken</span><div class="row">${l.map(p=>`<button class="chip" data-a="zname" data-v="${esc(p.n)}" aria-pressed="${zet.names.includes(p.n)}">${mee(COL[p.c],'')}${esc(p.n)}</button>`).join('')}</div><small>Ohne Auswahl bleiben die Namensfelder leer.</small></div>`:''}
-  <div class="card"><span class="lab">Kurzregeln unten</span><div class="row">${press('zr','1',zet.rules,'Mit Regeln')}${press('zr','',!zet.rules,'Mehr Zeilen')}</div></div>
-  ${svgPaper(sheetData())}<p class="err" id="err" role="status"></p>
+  ${y?`<div class="card"><span class="lab">Wie viele Runden?</span><div class="pal" style="margin:0">${[3,4,5,6,7,8].map(n=>`<button data-a="zrn" data-v="${n}" aria-pressed="${zet.r===n}" style="--c:${zet.r===n?'#ffc53d':'#f3e6cb'}">${n}</button>`).join('')}</div></div>`:`<div class="card"><span class="lab">Wie viele Spieler?</span><div class="pal" style="margin:0">${[2,3,4,5,6,7,8,9,10].map(n=>`<button data-a="zn" data-v="${n}" aria-pressed="${zet.n===n}" style="--c:${zet.n===n?'#ffc53d':'#f3e6cb'}">${n}</button>`).join('')}</div></div>`}
+  ${l.length?`<div class="card"><span class="lab">Namen eindrucken</span><div class="row">${l.map(p=>`<button class="chip" data-a="zname" data-v="${esc(p.n)}" aria-pressed="${zet.names.includes(p.n)}">${mee(COL[p.c],'')}${esc(p.n)}</button>`).join('')}</div><small>${y?'Jeder Name bekommt ein eigenes Blatt. Ohne Auswahl bleibt das Namensfeld leer.':'Ohne Auswahl bleiben die Namensfelder leer.'}</small></div>`:''}
+  <div class="card"><span class="lab">Kurzregeln unten</span><div class="row">${press('zr','1',zet.rules,'Mit Regeln')}${press('zr','',!zet.rules,y?'Ohne Regeln':'Mehr Zeilen')}</div></div>
+  ${sheetData().map(svgPaper).join('')}<p class="err" id="err" role="status"></p>
   <div class="foot"><div><button class="main" data-a="pdf">Als PDF speichern</button></div></div>`;
 }
-const sheetData=()=>{const l=roster();return paper({p:PRE[zet.g]||PRE[0],n:zet.n,rules:zet.rules,names:zet.names.map(n=>l.find(p=>p.n===n)).filter(Boolean)})};
+const sheetData=()=>{const l=roster(),p=PRE[zet.g]||PRE[0],N=zet.names.map(n=>l.find(q=>q.n===n)).filter(Boolean),d={p,n:zet.n,r:zet.r,rules:zet.rules};return p.mode==='y'&&N.length?N.map(q=>paper({...d,names:[q]})):[paper({...d,names:p.mode==='y'?[]:N})]};
 const lib=()=>window.jspdf?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='jspdf.umd.min.js';e.onload=ok;e.onerror=no;document.head.append(e)});
 const press=(a,v,on,t)=>`<button data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(t)}</button>`;
 function fix(d){d.cols=d.players.map((p,i)=>d.cols?.[i]??null);d.cols.forEach((c,i)=>{if(c===null||d.cols.indexOf(c)<i)d.cols[i]=free(d.cols)});const m=maxT(d);d.team=d.players.map((p,i)=>{const t=d.team?.[i];return t==null||t>=m?i%m:t});return d}
@@ -595,7 +602,7 @@ function form(){
   <div class="row">${d.players.length<12?'<button data-a="add">Spieler dazu</button>':''}<button data-a="draw">Startspieler auslosen</button>${known.map(p=>`<button class="chip" data-a="known" data-v="${esc(p.n)}">${mee(COL[p.c],'')}${esc(p.n)}</button>`).join('')}</div>
   ${d.drawn?`<p class="drawn" role="status">${esc(d.players[0].trim()||'Spieler 1')} beginnt</p>`:''}
   <p><small>${d.tm?'Tipp auf „Team 1“, um jemanden ins andere Team zu setzen.'+('ty'.includes(d.mode)?' Im Team würfelt ihr abwechselnd.':''):'Wer oben steht, beginnt.'} Tipp auf eine Figur, um die Farbe zu wählen.</small></p></div>
-  ${d.mode==='y'?`<div class="card"><span class="lab">Weitere Yahtzees</span><div class="row">${press('yx','1',d.yx!==false,'100 Bonus und Joker')}${press('yx','',d.yx===false,'Ohne Extra')}</div><p><small>${d.yx!==false?'Steht im Yahtzee-Feld schon 50, bringt jeder weitere 100 Punkte dazu. Außerdem gilt er als Joker.':'Ein weiterer Yahtzee zählt wie ein normaler Wurf.'}</small></p></div>`:''}
+  ${d.mode==='y'?`<div class="card"><span class="lab">Weitere Yatzees</span><div class="row">${press('yx','',!d.yx,'Ohne Extra')}${press('yx','1',d.yx,'100 Bonus und Joker')}</div><p><small>${d.yx?'Steht im Yatzee-Feld schon 50, bringt jeder weitere 100 Punkte dazu. Außerdem gilt er als Joker.':'Ein weiterer Yatzee zählt wie ein normaler Wurf.'}</small></p></div>`:''}
   <div class="card" ${d.mode==='y'?'hidden':''}><label for="f-target">Spielende bei … Punkten</label><input id="f-target" data-f="target" inputmode="numeric" maxlength="6" value="${esc(d.target)}">
   ${d.mode!=='t'?'':`<span class="lab" style="margin-top:16px">Wenn jemand das Ziel erreicht</span><div class="row">${press('fin','',!d.fin,'Sofort Schluss')}${press('fin','1',d.fin,'Runde fertig spielen')}</div>`}</div>
   ${P.h==='uno'?`<div class="card"><span class="lab">Wertung</span><div class="row">${press('low','',!d.low,'Rundensieger bekommt alles')}${press('low','1',d.low,'Jeder zählt seine Karten')}</div><p><small>${d.low?'Jeder schreibt auf, was er noch auf der Hand hat. Am Ende gewinnt, wer am wenigsten hat.':'Wer zuerst fertig ist, bekommt die Punkte aller Karten, die die anderen noch halten.'}</small></p></div>`:''}
@@ -603,22 +610,22 @@ function form(){
   <p class="err" id="err" role="alert"></p>
   <div class="foot"><div><button class="main" data-a="start">Spiel starten</button></div></div>`;
 }
-/* Yahtzee: Punkteblock und Würfeleingabe */
+/* Yatzee: Punkteblock und Würfeleingabe */
 function yblock(g,end){
   const n=g.players.length,C=g.players.map((_,i)=>ycard(g,i)),t=tot(g),T=end||g.done?-1:turn(g);
   const row=c=>`<tr><td>${YC[c]}</td>${C.map((m,i)=>`<td>${m[c]?(g.done?m[c].p:`<button class="cb" data-a="yedit" data-v="${m[c].k}" aria-label="${YC[c]} von ${esc(g.players[i])} ändern">${m[c].p}</button>`):i===T?'<button class="cb nx" data-a="yturn" aria-label="'+YC[c]+' eintragen">·</button>':''}</td>`).join('')}</tr>`;
-  const sum=(l,f)=>`<tr class="s"><td>${l}</td>${C.map((m,i)=>`<td>${f(m,i)}</td>`).join('')}</tr>`,low=m=>[6,7,8,9,10,11,12].reduce((a,c)=>a+(m[c]?.p||0),0),ex=m=>100*Object.values(m).reduce((a,x)=>a+x.x,0);
+  const sum=(l,f)=>`<tr class="s"><td>${l}</td>${C.map((m,i)=>`<td>${f(m,i)}</td>`).join('')}</tr>`,up=m=>yup(m)+(yup(m)>62?35:0),ex=m=>100*Object.values(m).reduce((a,x)=>a+x.x,0);
   return `<div class="card yt"><span class="lab">Punkteblock</span><div class="scroll"><table><tr><th></th>${g.players.map((p,i)=>`<th style="--c:${cc(g,i)}">${esc(p)}</th>`).join('')}</tr>
-  ${[0,1,2,3,4,5].map(row).join('')}${sum('Bonus ab 63',m=>{const u=yup(m),all=[0,1,2,3,4,5].every(c=>m[c]);return u>62?'+35':all?'0':'<small style="display:inline;color:inherit">'+u+'/63</small>'})}
-  ${[6,7,8,9,10,11,12].map(row).join('')}${g.yx!==false?sum('Extra-Yahtzee',m=>ex(m)?'+'+ex(m):'–'):''}${sum('Gesamt',(m,i)=>t[i])}</table></div>${g.done?'':'<p><small>Tipp auf eine Zahl, um einen Zug zu ändern.</small></p>'}</div>`;
+  ${[0,1,2,3,4,5].map(row).join('')}${sum('Gesamt',m=>yup(m)+(yup(m)<63&&![0,1,2,3,4,5].every(c=>m[c])?'<small style="display:inline;color:inherit"> / 63</small>':''))}${sum('Bonus ab 63',m=>yup(m)>62?'+35':[0,1,2,3,4,5].every(c=>m[c])?'0':'–')}${sum('Summe oben',m=>up(m))}
+  ${LOW(g).map(row).join('')}${g.yx!==false?sum('Extra-Yatzee',m=>ex(m)?'+'+ex(m):'–'):''}${sum('Summe unten',(m,i)=>t[i]-up(m))}${sum('Total',(m,i)=>t[i])}</table></div>${g.done?'':'<p><small>Tipp auf eine Zahl, um einen Zug zu ändern.</small></p>'}</div>`;
 }
 function ysheet(g){
   const i=ent.idx%g.players.length,{o,x,joker}=yopts(g,ycard(g,i,ent.idx),ent.d),full=ent.d.length===5;
   return `<div class="top" style="margin:0"><h1 style="font-size:26px">${esc(mem(g,ent.idx))}</h1><button data-a="close">Abbrechen</button></div>
   <div class="split"><div><div class="ds">${[0,1,2,3,4].map(k=>ent.d[k]?`<button data-a="drem" data-v="${k}" aria-label="${ent.d[k]} wieder wegnehmen">${die(ent.d[k])}</button>`:'<button disabled style="opacity:1" aria-hidden="true"><i></i></button>').join('')}</div>
   <div class="dk">${[1,2,3,4,5,6].map(n=>`<button data-a="dadd" data-v="${n}" aria-label="Würfel ${n}" ${full?'disabled':''}>${die(n)}</button>`).join('')}</div>
-  <p role="status">${!full?'Tipp deine fünf Würfel an.':x?'Noch ein Yahtzee: 100 Punkte extra!':joker?'Yahtzee als Joker.':'Wähl das Feld. Mit 0 streichst du es.'}</p></div>
-  <div class="yc">${YC.map((t,c)=>{const q=o[c];return `<button data-a="ycat" data-v="${c}" class="${q?.ok&&q.p>0?'g':''} ${ent.cat===c?'cur':''}" ${q?.ok&&full?'':'disabled'}><span>${t}</span><b>${q&&q.p!==null&&q.ok?q.p:''}</b></button>`}).join('')}</div></div>`;
+  <p role="status">${!full?'Tipp deine fünf Würfel an.':x?'Noch ein Yatzee: 100 Punkte extra!':joker?'Yatzee als Joker.':'Wähl das Feld. Mit 0 streichst du es.'}</p></div>
+  <div class="yc">${CATS(g).map(c=>{const q=o[c],t=YC[c];return `<button data-a="ycat" data-v="${c}" class="${q?.ok&&q.p>0?'g':''} ${ent.cat===c?'cur':''}" ${q?.ok&&full?'':'disabled'}><span>${t}</span><b>${q&&q.p!==null&&q.ok?q.p:''}</b></button>`}).join('')}</div></div>`;
 }
 function game(){
   const g=games[cur];if(!g||g.deleted){view='home';return home()}
@@ -677,7 +684,7 @@ dlg.addEventListener('close',()=>{ent=ask=null});
 const setup=i=>{const p=PRE[i]||PRE[0];return {pre:PRE.indexOf(p),name:p.n,mode:p.mode,low:p.low,tutto:p.i==='tutto',target:p.target?String(p.target):''}};
 const fresh=p=>({...setup(p.pre||0),players:['',''],cols:[],...p});
 const join2=a=>a.join(' & ');
-const start=d=>{const g={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:d.name,mode:d.mode,low:!!d.low,target:+d.target||0,players:d.players,cols:d.cols,tutto:!!d.tutto,fin:d.mode==='t'&&!!d.fin,...(d.mode==='y'?{yx:d.yx!==false}:{}),clock:d.mode==='t'?+d.clock||0:0,left:[],...(d.teams?{teams:d.teams,pp:d.pp,pc:d.pc,pt:d.pt}:{}),eve:openEve()?.id||null,rounds:[],done:false,created:Date.now()};save(g);cur=g.id;go('game')};
+const start=d=>{const g={id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:d.name,mode:d.mode,low:!!d.low,target:+d.target||0,players:d.players,cols:d.cols,tutto:!!d.tutto,fin:d.mode==='t'&&!!d.fin,...(d.mode==='y'?{yx:d.yx===true,yv:2}:{}),clock:d.mode==='t'?+d.clock||0:0,left:[],...(d.teams?{teams:d.teams,pp:d.pp,pc:d.pc,pt:d.pt}:{}),eve:openEve()?.id||null,rounds:[],done:false,created:Date.now()};save(g);cur=g.id;go('game')};
 function key(k){
   let s=ent.v[ent.at];
   if(k==='±'&&ent.kind)return;
@@ -688,7 +695,7 @@ function key(k){
 }
 const act={
   home:()=>go('home'),open:v=>{cur=v;go('game')},
-  new:()=>{const l=list()[0],P=l&&(l.pp?.length?l.pp:l.players),C=l&&(l.pp?.length?l.pc:l.cols);const q=l?Math.max(0,PRE.findIndex(p=>p.n===l.name)):0;draft=fresh(l?{pre:q,yx:l.yx!==false,low:PRE[q].h==='uno'&&l.low,fin:!!l.fin,clock:l.clock||0,tm:!!l.teams,team:l.teams?[...l.pt]:undefined,players:[...P],cols:P.map((p,i)=>colOf(p)??C?.[i]??i%12)}:{});go('new')},
+  new:()=>{const l=list()[0],P=l&&(l.pp?.length?l.pp:l.players),C=l&&(l.pp?.length?l.pc:l.cols);const q=l?Math.max(0,PRE.findIndex(p=>p.n===l.name)):0;draft=fresh(l?{pre:q,yx:l.mode==='y'&&l.yv===2&&l.yx===true,low:PRE[q].h==='uno'&&l.low,fin:!!l.fin,clock:l.clock||0,tm:!!l.teams,team:l.teams?[...l.pt]:undefined,players:[...P],cols:P.map((p,i)=>colOf(p)??C?.[i]??i%12)}:{});go('new')},
   tm:v=>{draft.tm=!!v;if(v)while(draft.players.length<4)draft.players.push('');render()},team:v=>{draft.team[v]=(draft.team[v]+1)%maxT(draft);render()},clock:v=>{draft.clock=+v;render()},
   ckgo:()=>{try{au??=new (window.AudioContext||webkitAudioContext)();au.resume()}catch(e){}if(!ck)return;if(ck.left<=0)ck.left=games[cur].clock*1000;ck.run=!ck.run;if(ck.run)ck.end=Date.now()+ck.left;clkDraw()},
   evnew:()=>{const id='ev-'+Date.now().toString(36);save({id,deleted:true,players:[],rounds:[],ev:{t:Date.now(),open:true,x:false}});evId=id;go('eve')},
@@ -713,7 +720,7 @@ const act={
   pick:v=>{v=+v;if(view==='players'){const p=roster()[pal];if(p)setPl(p.n,v)}else{const j=draft.cols.indexOf(v);if(j>=0)draft.cols[j]=draft.cols[pal];draft.cols[pal]=v}pal=-1;render()},
   forget:v=>{const p=roster().find(x=>x.n===v);if(p)setPl(p.n,p.c,true);pal=-1;render()},
   players:()=>go('players'),stats:()=>go('stats'),zettel:()=>go('zettel'),tab:v=>{tab=v;render()},yr:v=>{yr=v;render()},duel:v=>{if(!du.includes(v))du=[du[1],v];render()},
-  zg:v=>{zet.g=+v;render()},zn:v=>{zet.n=+v;zet.names=zet.names.slice(0,zet.n);render()},zr:v=>{zet.rules=!!v;render()},
+  zg:v=>{zet.g=+v;render()},zrn:v=>{zet.r=+v;render()},zn:v=>{zet.n=+v;zet.names=zet.names.slice(0,zet.n);render()},zr:v=>{zet.rules=!!v;render()},
   zname:v=>{const i=zet.names.indexOf(v);if(i>=0)zet.names.splice(i,1);else{if(zet.names.length>=10)return;zet.names.push(v);zet.n=Math.max(zet.n,zet.names.length)}render()},
   pdf:async()=>{const say=t=>{const e=$('err');if(e)e.textContent=t};
     try{await lib()}catch(e){return say('Das PDF braucht kurz Internet. Bitte nochmal versuchen.')}
