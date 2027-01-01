@@ -95,7 +95,7 @@ input[type=file]{padding:10px}
 .ds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:10px 0 0;background:#0d7c8c;border-radius:16px;padding:8px 12px}.ds button{background:none;box-shadow:none;padding:2px;min-height:50px;display:grid;place-items:center}.ds svg{width:46px}.ds i{width:42px;height:42px;border:2px dashed #ffffff80;border-radius:10px}
 .yc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;grid-auto-flow:column;grid-template-rows:repeat(9,auto)}.yc button:nth-child(n+7){grid-column:2}dialog .split{margin-top:10px}.yc button{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 12px;background:#f3e6cb;font-weight:700;text-align:left}.yc b{font:600 21px var(--hand)}.yc .g{background:#bfe6c9}.yc .cur{outline:3px solid #0d7c8c}.yc button[disabled]{opacity:.35;box-shadow:none}
 .qr{display:block;width:min(240px,100%);margin:14px auto;background:#fff;border-radius:14px;padding:12px}.qr svg{width:100%;height:auto}
-.paper{background:#fff;border-radius:6px;box-shadow:0 8px 0 #0003;width:100%;max-width:420px;margin:16px auto;height:auto}
+.paper{background:#fff;border-radius:6px;box-shadow:0 8px 0 #0003;width:100%;max-width:760px;margin:16px auto;height:auto}
 .win{position:relative;overflow:hidden;background:var(--sun);color:#3a2500;border-radius:24px;padding:18px;margin:14px 0;text-align:center;box-shadow:0 6px 0 #c98a0c}
 @media(min-width:900px){
  main{max-width:1120px;padding-inline:24px}.foot>div{max-width:620px}
@@ -489,7 +489,7 @@ function help(){
   ${c('Sicherung','<p>Speichere ab und zu eine Datei mit allen Spielen. Beim Einlesen kommt nur dazu, was fehlt oder gelöscht wurde.</p>')}
   ${c('Vertippt?','<p>Tipp in der Tabelle „Runden“ auf die falsche Zahl und ändere sie. „Letzten Zug zurück“ löscht den letzten Eintrag ganz.</p>')}
   ${c('Statistik','<p>Tipp am Ende auf „Spiel beenden“, denn nur beendete Spiele zählen. Du kannst nach Spiel und Jahr filtern und zwei Spieler vergleichen.</p>')}
-  ${c('Zettel drucken','<p>Unter „Zettel“ wählst du Spiel und Spielerzahl und speicherst die Vorlage als PDF. Bei Yatzee bekommt jeder sein eigenes Blatt mit Runden. Öffne das PDF und drucke es aus.</p>')}
+  ${c('Zettel drucken','<p>Unter „Zettel“ wählst du Spiel und Spielerzahl und speicherst die Vorlage als PDF. Auf ein A4-Blatt passen drei Zettel nebeneinander. Bei Yatzee bekommt jeder seinen eigenen Zettel mit Runden. Öffne das PDF und drucke es aus.</p>')}
   ${c('Auf dem Tablet','<p>Dreh das Tablet quer, dann wird der Spielstand groß.</p>')}</div>`
   :`<div class="sl">${c('Ziel','<p>Sammle mit sechs Würfeln als Erster 6000 Punkte. Wer zu viel riskiert, verliert die Punkte des Zugs.</p>')}
   ${c('Was zählt',`<div class="val"><div>${die(1)}100</div><div>${die(5)}50</div>${[[1,1000],[2,200],[3,300],[4,400],[5,500],[6,600]].map(([n,p])=>`<div class="tri"><span>${die(n).repeat(3)}</span>${p}</div>`).join('')}</div><p><small>Ein Drilling gilt nur, wenn alle drei in einem Wurf fallen.</small></p>`)}
@@ -512,10 +512,11 @@ const RULE={yah:[['Pro Zug bis zu drei Würfe mit fünf Würfeln','Nach jedem Wu
 const INK='#1d2b2e',SOFT='#5c6a68',HAIR='#cfc8b8',LOOK={tutto:['#14706f','#dff1ef'],farb:['#c23a27','#fde6df'],skip:['#a8540a','#ffebd2'],yah:['#6a3fa0','#ede4f8']};
 const mctx=document.createElement('canvas').getContext('2d'),FF='Fredoka,"Arial Rounded MT Bold",sans-serif';
 const fit=(t,z,mw,b=600)=>{mctx.font=b+' 100px '+FF;const w=mctx.measureText(t).width/100;return mw&&w*z>mw?mw/w:z};
-function pen(z,W,H){
+function pen(z,W,H,bare){
   const o=[],[D,P]=LOOK[z.p.i]||LOOK.tutto,M=12;
-  const k={o,D,P,M,L:(x1,y1,x2,y2,w=.2,c=HAIR)=>o.push(['L',x1,y1,x2,y2,w,c]),R:(x,y,w,h,f,r=0,st='',sw=.3)=>o.push(['R',x,y,w,h,f,r,st,sw]),
+  const k={o,D,P,M,L:(x1,y1,x2,y2,w=.2,c=HAIR,dash=0)=>o.push(['L',x1,y1,x2,y2,w,c,dash]),R:(x,y,w,h,f,r=0,st='',sw=.3)=>o.push(['R',x,y,w,h,f,r,st,sw]),
    T:(x,y,t,sz,al='left',b=0,c=INK)=>o.push(['T',x,y,t,sz,al,b,c]),F:(x,y,t,sz,al='left',c=INK,mw=0)=>o.push(['F',x,y,t,fit(t,sz,mw),al,c]),I:(x,y,w,h,vw,vh,g)=>o.push(['I',x,y,w,h,vw,vh,g])};
+  if(bare)return k;
   const a=ART[z.p.i],ziel=z.p.mode!=='y';
   k.R(M,10,W-2*M,22,P,5);k.R(M+3,12.500,17,17,a[0],4);k.I(M+4.500,14,14,14,40,40,a[1]);k.F(M+25,25.500,z.p.n,11.500,'left',D);
   const box=(x,w,t)=>{k.R(x,13.500,w,15,'#ffffff',2.500);k.T(x+2.500,17.300,t,7.500,'left',1,D)};
@@ -527,28 +528,54 @@ function pen(z,W,H){
     RULE[z.p.i].forEach((q,c)=>q.forEach((t,i)=>{const x=M+5+c*hw,ly=y+12.600+i*4.500;k.R(x,ly-1.900,1.600,1.600,D,.8);k.T(x+3.400,ly,t,9)}))};
   return k;
 }
-function paperY(z){
-  const W=210,H=297,k=pen(z,W,H),{o,D,P,M,L,R,T,F,I}=k,lw=52,pw=20,x0=M+lw+pw,cw=(W-M-x0)/z.r,top=36;
+/* Querformat mit drei Zetteln nebeneinander. who: je Zettel der Name (Yatzee) oder leer */
+function page3(z,who=[]){
+  const W=297,H=210,k=pen(z,W,H,true),{o,D,P,L,R,T,F,I}=k,gap=10,mx=9,my=9,w=(W-2*mx-2*gap)/3,Y=z.p.mode==='y',bot=H-my;
   const dice=a=>a.map((n,i)=>`<g transform="translate(${i*40} 0)">${die(n).replace(/<svg[^>]*>|<\/svg>/g,'')}</g>`).join('');
-  const A=[['',3],...[1,2,3,4,5,6].map(n=>[n+'er',0,[n],'nur '+n+'er']),['Gesamt',1],['Bonus bei 63 oder mehr',1,'','35'],['Summe oben',2]],
-   B=[['1 Paar',0,[4,4],'alles zählt'],['2 Paare',0,[3,3,5,5],'alles zählt'],['3 Gleiche',0,[4,4,4],'alles zählt'],['4 Gleiche',0,[5,5,5,5],'alles zählt'],['House',0,[3,3,3,6,6],'25'],['Kleine Reihe',0,[1,2,3,4],'30'],['Große Reihe',0,[2,3,4,5,6],'40'],['Chance',0,'','alles zählt'],['Yatzee',0,[6,6,6,6,6],'50'],['Summe unten',1],['Summe oben',1],['Total',2]];
-  const gap=4,h=Math.min(11,(H-M-(z.rules?37.500:0)-top-gap)/(A.length+B.length));
-  const block=(rows,y0)=>{const yE=y0+rows.length*h,N=rows.length;R(M,y0,W-2*M,yE-y0,'#ffffff',4);
-    rows.forEach(([a,kd,d,b],i)=>{const y=y0+i*h,mid=y+h/2;
-      if(kd===3){R(M,y,W-2*M,h,P,4);R(M,y+h/2,W-2*M,h/2,P);T(M+lw+pw/2,mid+1.100,'Punkte',8.500,'center',1,D);for(let c=0;c<z.r;c++)F(x0+(c+.5)*cw,mid+1.400,(c+1)+'. Runde',3.900,'center',D,cw-2)}
-      else if(kd===2){R(M,y,W-2*M,h,'#ffd98a',4);R(M,y,W-2*M,h/2,'#ffd98a')}else if(kd===1)R(M,y,W-2*M,h,P);else if(i%2===0&&i)R(M,y,W-2*M,h,'#faf7f0');
-      if(kd===3)return;
-      F(M+3,mid+1.600,a,kd===2?5.200:4.600,'left',kd?D:INK,lw-5);
-      if(d){const q=d.length===1?Math.min(5.800,h-2.500):3.300;I(M+lw-2-d.length*q,mid-q/2,d.length*q,q,d.length*40,40,dice(d))}
-      if(b)T(M+lw+pw/2,mid+1.100,b,8,'center',kd,kd?D:SOFT)});
-    for(let i=1;i<N;i++)L(M,y0+i*h,W-M,y0+i*h,.15);
-    rows.forEach((q,i)=>{if(i&&(q[1]&&!rows[i-1][1]||rows[i-1][1]===3||q[1]===2))L(M,y0+i*h,W-M,y0+i*h,.45,D)});
-    for(let c=1;c<z.r;c++)L(x0+c*cw,y0,x0+c*cw,yE,.25,D);L(M+lw,y0,M+lw,yE,.15);L(x0,y0,x0,yE,.45,D);R(M,y0,W-2*M,yE-y0,'',4,D,.6);return yE};
-  const e=block(B,block(A,top)+gap);if(z.rules)k.rules(e+4);
+  [0,1,2].forEach(s=>{
+    const x=mx+s*(w+gap),xe=x+w,hh=Y?24:14.500,art=ART[z.p.i];
+    if(s)L(x-gap/2,5,x-gap/2,H-5,.25,'#9aa5a3',1.500);
+    /* Kopf */
+    R(x,my,w,hh,P,3);R(x+2,my+2,10.500,10.500,art[0],2.500);I(x+2.800,my+2.800,8.900,8.900,40,40,art[1]);F(x+14.500,my+9.700,z.p.n,7,'left',D);
+    const box=(bx,by,bw,bh,t)=>{R(bx,by,bw,bh,'#ffffff',1.800);T(bx+1.600,by+2.900,t,5.500,'left',1,D)};
+    if(Y){box(xe-31,my+2,29,10.500,'Datum');box(x+2,my+14,w-4,8.500,'Name');const q=who[s];if(q){I(x+12,my+15.300,6,6,24,24,mee(COL[q.c],''));F(x+19.500,my+20,q.n,4.800,'left',INK,w-24)}}
+    else{box(xe-43,my+2,25,10.500,'Datum');box(xe-16.500,my+2,14.500,10.500,'Ziel')}
+    const top=my+hh+2.500,lines=Y?RULE.yah[1]:RULE[z.p.i].flat(),rh=z.rules?lines.length*3.300+8.500:0,end=bot-(rh?rh+2.500:0);
+    if(Y){
+      const lw=29,pw=12.500,x0=x+lw+pw,cw=(xe-x0)/z.r;
+      const A=[['',3],...[1,2,3,4,5,6].map(n=>[n+'er',0,[n],'nur '+n+'er']),['Gesamt',1],['Bonus ab 63',1,'','35'],['Summe oben',2]],
+       B=[['1 Paar',0,'','alles'],['2 Paare',0,'','alles'],['3 Gleiche',0,'','alles'],['4 Gleiche',0,'','alles'],['House',0,'','25'],['Kleine Reihe',0,'','30'],['Große Reihe',0,'','40'],['Chance',0,'','alles'],['Yatzee',0,'','50'],['Summe unten',1],['Summe oben',1],['Total',2]];
+      const g=2.500,h=(end-top-g)/(A.length+B.length);
+      const block=(rows,y0)=>{const yE=y0+rows.length*h;R(x,y0,w,yE-y0,'#ffffff',2.500);
+        rows.forEach(([a,kd,d,b],i)=>{const y=y0+i*h,mid=y+h/2;
+          if(kd===3){R(x,y,w,h,P,2.500);R(x,y+h/2,w,h/2,P);T(x+lw+pw/2,mid+.9,'Punkte',6.500,'center',1,D);for(let c=0;c<z.r;c++){F(x0+(c+.5)*cw,mid+.4,(c+1)+'.',3.600,'center',D);T(x0+(c+.5)*cw,mid+2.700,'Runde',5,'center',0,D)}return}
+          if(kd===2){R(x,y,w,h,'#ffd98a',2.500);R(x,y,w,h/2,'#ffd98a')}else if(kd===1)R(x,y,w,h,P);else if(i%2===0&&i)R(x,y,w,h,'#faf7f0');
+          F(x+2,mid+1.250,a,kd===2?4:3.600,'left',kd?D:INK,lw-3);
+          if(d)I(x+lw-6.300,mid-2.300,4.600,4.600,40,40,dice(d));if(b)T(x+lw+pw/2,mid+.9,b,6.500,'center',kd,kd?D:SOFT)});
+        for(let i=1;i<rows.length;i++)L(x,y0+i*h,xe,y0+i*h,.12);
+        rows.forEach((q,i)=>{if(i&&(q[1]&&!rows[i-1][1]||rows[i-1][1]===3||q[1]===2))L(x,y0+i*h,xe,y0+i*h,.35,D)});
+        for(let c=1;c<z.r;c++)L(x0+c*cw,y0,x0+c*cw,yE,.2,D);L(x+lw,y0,x+lw,yE,.12);L(x0,y0,x0,yE,.35,D);R(x,y0,w,yE-y0,'',2.500,D,.45);return yE};
+      block(B,block(A,top)+g);
+    }else{
+      const nr=8.500,cw=(w-nr)/z.n,two=z.n<4,nh=9,sh=two?3.800:0,eh=9.500,y0=top+nh+sh,n=Math.floor((end-eh-y0)/6.900),h=(end-eh-y0)/n,yE=end-eh;
+      R(x,top,w,end-top,'#ffffff',2.500);R(x,top,w,nh+sh,P,2.500);R(x,top+nh/2,w,nh/2+sh,P);
+      for(let q=0;q<n;q++){const y=y0+q*h;if(q%2)R(x,y,w,h,'#faf7f0');T(x+nr/2,y+h/2+.9,String(q+1),7,'center',1,D)}
+      R(x,yE,w,eh,'#ffd98a',2.500);R(x,yE,w,eh/2,'#ffd98a');I(x+1.200,yE+1.700,6,6,80,80,cup);
+      for(let q=1;q<n;q++)L(x,y0+q*h,xe,y0+q*h,.12);
+      for(let i=0;i<z.n;i++){const cx=x+nr+i*cw,p=z.names[i],m=5;
+        if(p&&fit(p.n,3.800,cw-m-2.500)<2.700){R(cx+1,top+1,cw-2,1.100,COL[p.c],.55);F(cx+cw/2,top+nh/2+1.800,p.n,3.800,'center',INK,cw-1.600)}
+        else{I(cx+1,top+(nh-m)/2,m,m,24,24,mee(p?COL[p.c]:'#ffffff',p?'':D));if(p)F(cx+(cw+m)/2,top+nh/2+1.300,p.n,3.800,'center',INK,cw-m-2.500)}
+        if(two){const v=cx+cw*.45;T(cx+cw*.225,y0-1,z.p.mode==='t'?'Zug':'Runde',5.500,'center',0,D);T(cx+cw*.725,y0-1,'Summe',5.500,'center',0,D);L(v,top+nh,v,yE,.12)}
+        L(cx,top,cx,end,i?.2:.35,D)}
+      [y0,yE].forEach(y=>L(x,y,xe,y,.35,D));R(x,top,w,end-top,'',2.500,D,.45);
+    }
+    if(rh){const y=bot-rh;R(x,y,w,rh,P,3);F(x+3,y+5.300,'Kurz gemerkt',3.900,'left',D);lines.forEach((t,i)=>{const ly=y+9.200+i*3.300;R(x+3,ly-1.400,1.100,1.100,D,.55);T(x+5.400,ly,t,7)})}
+  });
   return {W,H,o};
 }
+/* ab 7 Spielern: ein großer Zettel pro Blatt */
 function paper(z){
-  if(z.p.mode==='y')return paperY(z);
+  if(z.n<7)return page3(z);
   const wide=z.n>6,W=wide?297:210,H=wide?210:297,k=pen(z,W,H),{o,D,P,M,L,R,T,F,I}=k,nr=12,cw=(W-2*M-nr)/z.n,top=36,hh=12,sh=5,eh=12,h=8.500,y0=top+hh+sh;
   const n=Math.floor((H-M-(z.rules?37:0)-eh-y0)/h),yE=y0+n*h,b=yE+eh;
   R(M,top,W-2*M,b-top,'#ffffff',4);R(M,top,W-2*M,hh+sh,P,4);R(M,top+hh,W-2*M,sh,P);
@@ -561,14 +588,14 @@ function paper(z){
   return {W,H,o};
 }
 const AN={left:'start',center:'middle',right:'end'};
-const svgPaper=d=>`<svg class="paper" viewBox="0 0 ${d.W} ${d.H}" role="img" aria-label="Vorschau des Spielezettels">${d.o.map(a=>a[0]==='L'?`<path d="M${a[1]} ${a[2]}L${a[3]} ${a[4]}" stroke="${a[6]}" stroke-width="${a[5]}"/>`:a[0]==='R'?`<rect x="${a[1]}" y="${a[2]}" width="${a[3]}" height="${a[4]}" rx="${a[6]}" fill="${a[5]||'none'}"${a[7]?` stroke="${a[7]}" stroke-width="${a[8]}"`:''}/>`:a[0]==='I'?`<svg x="${a[1]}" y="${a[2]}" width="${a[3]}" height="${a[4]}" viewBox="0 0 ${a[5]} ${a[6]}">${a[7]}</svg>`:a[0]==='F'?`<text x="${a[1]}" y="${a[2]}" font-family='${FF}' font-size="${a[4]}" font-weight="600" text-anchor="${AN[a[5]]}" fill="${a[6]}">${esc(a[3])}</text>`:`<text x="${a[1]}" y="${a[2]}" font-family="Helvetica,Arial,sans-serif" font-size="${a[4]*.3528}" font-weight="${a[6]?700:400}" text-anchor="${AN[a[5]]}" fill="${a[7]}">${esc(a[3])}</text>`).join('')}</svg>`;
+const svgPaper=d=>`<svg class="paper" viewBox="0 0 ${d.W} ${d.H}" role="img" aria-label="Vorschau des Spielezettels">${d.o.map(a=>a[0]==='L'?`<path d="M${a[1]} ${a[2]}L${a[3]} ${a[4]}" stroke="${a[6]}" stroke-width="${a[5]}"${a[7]?` stroke-dasharray="${a[7]}"`:''}/>`:a[0]==='R'?`<rect x="${a[1]}" y="${a[2]}" width="${a[3]}" height="${a[4]}" rx="${a[6]}" fill="${a[5]||'none'}"${a[7]?` stroke="${a[7]}" stroke-width="${a[8]}"`:''}/>`:a[0]==='I'?`<svg x="${a[1]}" y="${a[2]}" width="${a[3]}" height="${a[4]}" viewBox="0 0 ${a[5]} ${a[6]}">${a[7]}</svg>`:a[0]==='F'?`<text x="${a[1]}" y="${a[2]}" font-family='${FF}' font-size="${a[4]}" font-weight="600" text-anchor="${AN[a[5]]}" fill="${a[6]}">${esc(a[3])}</text>`:`<text x="${a[1]}" y="${a[2]}" font-family="Helvetica,Arial,sans-serif" font-size="${a[4]*.3528}" font-weight="${a[6]?700:400}" text-anchor="${AN[a[5]]}" fill="${a[7]}">${esc(a[3])}</text>`).join('')}</svg>`;
 /* Zierschrift und Bilder kommen mit 24 Punkten pro mm (rund 600 dpi) ins PDF */
 async function pdfPaper(ds){
   const d=ds[0];
   const p=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:d.W>d.H?'landscape':'portrait',compress:true}),Q=24,pics={};
   const cv=(w,h)=>{const c=document.createElement('canvas');c.width=Math.ceil(w*Q);c.height=Math.ceil(h*Q);return c};
   for(const e of ds){if(e!==d)p.addPage('a4',e.W>e.H?'landscape':'portrait');for(const a of e.o){
-    if(a[0]==='L'){p.setDrawColor(a[6]);p.setLineWidth(a[5]);p.line(a[1],a[2],a[3],a[4])}
+    if(a[0]==='L'){p.setDrawColor(a[6]);p.setLineWidth(a[5]);if(a[7])p.setLineDashPattern([a[7],a[7]],0);p.line(a[1],a[2],a[3],a[4]);if(a[7])p.setLineDashPattern([],0)}
     else if(a[0]==='R'){if(a[5])p.setFillColor(a[5]);if(a[7]){p.setDrawColor(a[7]);p.setLineWidth(a[8])}const st=a[5]?(a[7]?'FD':'F'):'S';a[6]?p.roundedRect(a[1],a[2],a[3],a[4],a[6],a[6],st):p.rect(a[1],a[2],a[3],a[4],st)}
     else if(a[0]==='T'){p.setFont('helvetica',a[6]?'bold':'normal');p.setFontSize(a[4]);p.setTextColor(a[7]);p.text(a[3],a[1],a[2],{align:a[5]})}
     else if(a[0]==='F'){mctx.font='600 100px '+FF;const w=mctx.measureText(a[3]).width/100*a[4]+1,h=a[4]*1.500,c=cv(w,h),x=c.getContext('2d');x.scale(Q,Q);x.font=`600 ${a[4]}px ${FF}`;x.fillStyle=a[6];x.fillText(a[3],.5,a[4]*1.100);
@@ -580,15 +607,15 @@ async function pdfPaper(ds){
 }
 function zettel(){
   const l=roster(),y=(PRE[zet.g]||PRE[0]).mode==='y';
-  return `<div class="top">${back}<h1>Spielezettel</h1></div><p>Leere Vorlage zum Ausdrucken und selber Ausfüllen.</p>
+  return `<div class="top">${back}<h1>Spielezettel</h1></div><p>Drei Zettel nebeneinander auf einem A4-Blatt im Querformat. Nach dem Drucken an den gestrichelten Linien auseinanderschneiden.</p>
   <div class="pre ${PRE.length===4?'p2':''}">${PRE.map((p,i)=>`<button data-a="zg" data-v="${i}" aria-pressed="${zet.g===i}">${ico(p.n)}${p.n}</button>`).join('')}</div>
-  ${y?`<div class="card"><span class="lab">Wie viele Runden?</span><div class="pal" style="margin:0">${[3,4,5,6,7,8].map(n=>`<button data-a="zrn" data-v="${n}" aria-pressed="${zet.r===n}" style="--c:${zet.r===n?'#ffc53d':'#f3e6cb'}">${n}</button>`).join('')}</div></div>`:`<div class="card"><span class="lab">Wie viele Spieler?</span><div class="pal" style="margin:0">${[2,3,4,5,6,7,8,9,10].map(n=>`<button data-a="zn" data-v="${n}" aria-pressed="${zet.n===n}" style="--c:${zet.n===n?'#ffc53d':'#f3e6cb'}">${n}</button>`).join('')}</div></div>`}
-  ${l.length?`<div class="card"><span class="lab">Namen eindrucken</span><div class="row">${l.map(p=>`<button class="chip" data-a="zname" data-v="${esc(p.n)}" aria-pressed="${zet.names.includes(p.n)}">${mee(COL[p.c],'')}${esc(p.n)}</button>`).join('')}</div><small>${y?'Jeder Name bekommt ein eigenes Blatt. Ohne Auswahl bleibt das Namensfeld leer.':'Ohne Auswahl bleiben die Namensfelder leer.'}</small></div>`:''}
+  ${y?`<div class="card"><span class="lab">Wie viele Runden?</span><div class="pal" style="margin:0">${[3,4,5,6].map(n=>`<button data-a="zrn" data-v="${n}" aria-pressed="${zet.r===n}" style="--c:${zet.r===n?'#ffc53d':'#f3e6cb'}">${n}</button>`).join('')}</div></div>`:`<div class="card"><span class="lab">Wie viele Spieler?</span><div class="pal" style="margin:0">${[2,3,4,5,6,7,8,9,10].map(n=>`<button data-a="zn" data-v="${n}" aria-pressed="${zet.n===n}" style="--c:${zet.n===n?'#ffc53d':'#f3e6cb'}">${n}</button>`).join('')}</div>${zet.n>6?'<p><small>Ab 7 Spielern reicht der Platz nicht für drei Zettel. Dann kommt ein großer auf das Blatt.</small></p>':''}</div>`}
+  ${l.length?`<div class="card"><span class="lab">Namen eindrucken</span><div class="row">${l.map(p=>`<button class="chip" data-a="zname" data-v="${esc(p.n)}" aria-pressed="${zet.names.includes(p.n)}">${mee(COL[p.c],'')}${esc(p.n)}</button>`).join('')}</div><small>${y?'Jeder Name bekommt einen eigenen Zettel. Ohne Auswahl bleibt das Namensfeld leer.':'Ohne Auswahl bleiben die Namensfelder leer.'}</small></div>`:''}
   <div class="card"><span class="lab">Kurzregeln unten</span><div class="row">${press('zr','1',zet.rules,'Mit Regeln')}${press('zr','',!zet.rules,y?'Ohne Regeln':'Mehr Zeilen')}</div></div>
   ${sheetData().map(svgPaper).join('')}<p class="err" id="err" role="status"></p>
   <div class="foot"><div><button class="main" data-a="pdf">Als PDF speichern</button></div></div>`;
 }
-const sheetData=()=>{const l=roster(),p=PRE[zet.g]||PRE[0],N=zet.names.map(n=>l.find(q=>q.n===n)).filter(Boolean),d={p,n:zet.n,r:zet.r,rules:zet.rules};return p.mode==='y'&&N.length?N.map(q=>paper({...d,names:[q]})):[paper({...d,names:p.mode==='y'?[]:N})]};
+const sheetData=()=>{const l=roster(),p=PRE[zet.g]||PRE[0],N=zet.names.map(n=>l.find(q=>q.n===n)).filter(Boolean),d={p,n:zet.n,r:Math.min(6,zet.r),rules:zet.rules,names:N};if(p.mode!=='y')return [paper(d)];const o=[];for(let i=0;i<Math.max(1,N.length);i+=3)o.push(page3(d,N.slice(i,i+3)));return o};
 const lib=()=>window.jspdf?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='jspdf.umd.min.js';e.onload=ok;e.onerror=no;document.head.append(e)});
 const press=(a,v,on,t)=>`<button data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!on}">${esc(t)}</button>`;
 function fix(d){d.cols=d.players.map((p,i)=>d.cols?.[i]??null);d.cols.forEach((c,i)=>{if(c===null||d.cols.indexOf(c)<i)d.cols[i]=free(d.cols)});const m=maxT(d);d.team=d.players.map((p,i)=>{const t=d.team?.[i];return t==null||t>=m?i%m:t});return d}
