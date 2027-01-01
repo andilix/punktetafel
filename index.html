@@ -136,7 +136,7 @@ dialog .top button{background:#f3e6cb}
 const $=i=>document.getElementById(i),app=$('app'),dlg=$('dlg'),KEY='punktetafel1';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const num=n=>String(n).replace('-','−');
-const PRE=[{n:'Tutto',i:'tutto',mode:'t',low:false,target:6000},{n:'UNO',i:'farb',mode:'r',low:false,target:500,h:'uno'},{n:'Skip-Bo',i:'skip',mode:'r',low:false,target:500,h:'skip'}]; /* nur gewünschte Spiele */
+const PRE=[{n:'Tutto',i:'tutto',mode:'t',low:false,target:6000},{n:'UNO',i:'farb',mode:'r',low:false,target:500,h:'uno'},{n:'Skip-Bo',i:'skip',mode:'r',low:false,target:500,h:'skip'}].sort((a,b)=>a.n.localeCompare(b.n,'de')); /* nur gewünschte Spiele */
 /* Spiele, bei denen der Rundensieger alle Punkte bekommt */
 const kind=g=>g.mode!=='r'||g.low?'':{uno:'uno','skip-bo':'skip'}[String(g.name).toLowerCase()]||'';
 const OLD={'skip-bo':'skip',tutto:'tutto',jassen:'jass',uno:'farb',skyjo:'grid','6 nimmt!':'six','rommé':'run',wizard:'hat','tischfußball':'foos',tischtennis:'bat'};
