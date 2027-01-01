@@ -3,7 +3,7 @@
 <title>Punktetafel</title>
 <meta name="description" content="Punktezähler für Tutto, UNO und Skip-Bo, bunt gestaltet mit Spielfiguren, Karten und Würfeln auf petrolfarbenem Grund. Man trägt Züge oder Runden ein, merkt sich Spieler mit eigenen Farben, sieht Statistiken je Spiel und gesamt und speichert leere Spielezettel als PDF zum Ausdrucken. Auch: Spielstand, Scoreboard, score keeper.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d4650"><meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-512.png"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d4650"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
 :root{--bg:#0d4650;--deep:#08323a;--card:#fff7e8;--ink:#1d2b2e;--dim:#5c6a68;--line:#e5d8be;--sun:#ffc53d;--red:#e8503a;--hand:Fredoka,'Arial Rounded MT Bold',system-ui,sans-serif}
@@ -60,7 +60,7 @@ svg{display:block}.back svg{width:22px}
 .pl.now{outline:4px solid var(--sun);outline-offset:2px}
 .big{display:flex;align-items:center;gap:12px;background:var(--c);color:var(--t);border-radius:18px;padding:10px 16px 10px 10px;margin:10px 0}.big svg{width:38px;flex:none}.big span{flex:1;font:600 20px/1.2 var(--hand);overflow-wrap:anywhere}.big b{font:700 42px/1 var(--hand)}
 .chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}.chips button{font:600 17px var(--hand);padding:4px;background:#d6eceb}.chips .s{grid-column:span 2;background:#ffdfa0}.chips .s[aria-pressed=true]{background:var(--sun)}
-.nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 0 18px}.nav button{grid-column:span 2}.nav button:nth-child(n+4){grid-column:span 3}
+.nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 0 18px}.nav button{grid-column:span 2}
 .nav button{display:grid;justify-items:center;align-content:center;gap:5px;padding:12px 2px 10px;border-radius:18px;font:600 15px/1.1 var(--hand)}.nav svg{width:32px}
 .fig{width:44px;padding:5px!important;flex:none;background:none!important;box-shadow:none}.fig svg{width:34px}
 .sq{width:44px;padding:0;flex:none;display:grid;place-items:center}.sq svg{width:20px}
@@ -90,13 +90,14 @@ ol{margin:0;padding-left:1.400em}li{margin:0 0 9px;padding-left:4px}li::marker{f
 .eve{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#14263f;color:#fff;border-radius:22px;padding:14px 16px;margin:0 0 18px;box-shadow:0 6px 0 #0003;font-weight:600}.eve svg{width:58px;flex:none}.eve b{display:block;font:600 21px/1.15 var(--hand)}
 .rk{display:grid;grid-template-columns:34px 34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.rk:first-of-type{border:0}.rk em{font:600 18px/34px var(--hand);background:#eadbbd;border-radius:50%;text-align:center}.rk em.g{background:var(--sun)}.rk svg{width:32px}.rk span{font:600 19px/1.2 var(--hand);overflow-wrap:anywhere}.rk span small{display:block;font:600 14px Nunito,sans-serif}.rk b{font:700 32px/1 var(--hand)}
 input[type=file]{padding:10px}
+.qr{display:block;width:min(240px,100%);margin:14px auto;background:#fff;border-radius:14px;padding:12px}.qr svg{width:100%;height:auto}
 .paper{background:#fff;border-radius:6px;box-shadow:0 8px 0 #0003;width:100%;max-width:420px;margin:16px auto;height:auto}
 .win{position:relative;overflow:hidden;background:var(--sun);color:#3a2500;border-radius:24px;padding:18px;margin:14px 0;text-align:center;box-shadow:0 6px 0 #c98a0c}
 @media(min-width:900px){
  main{max-width:1120px;padding-inline:24px}.foot>div{max-width:620px}
  .hero{margin:-16px calc(50% - 50vw) 18px}.hero svg{height:300px}.hero h1{left:calc(50% - 500px);top:70px;font-size:72px}
  .gl,.sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start}
- .nav{max-width:860px;margin-inline:auto;grid-template-columns:repeat(5,minmax(0,1fr))}.nav button:nth-child(n){grid-column:auto}
+ .nav{max-width:860px;margin-inline:auto;grid-template-columns:repeat(6,minmax(0,1fr))}.nav button:nth-child(n){grid-column:auto}
  .gv .clk{max-width:620px;margin-inline:auto}
  dialog[open]{max-width:1020px;margin:auto;border-radius:26px}.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.split .chips button{min-height:54px}
  .gv .pls{grid-template-columns:repeat(var(--k),minmax(0,1fr));gap:16px}
@@ -157,13 +158,33 @@ async function flush(){
 }
 function save(g){g.updated=Math.max(Date.now(),(g.updated||0)+1);games[g.id]=g;local();dirty.add(g.id);flush()}
 const foot=()=>{const e=$('note');if(e)e.textContent=note};
+/* Abgleich über Firestore. Der Familien-Code im Link ist der Zugang, er steht nicht im Quelltext. */
+const FB={apiKey:"AIzaSyB01l_9VHtF3pt8NCh72hG7xlgLuWb9aiE",authDomain:"punktetafel-8e063.firebaseapp.com",projectId:"punktetafel-8e063",storageBucket:"punktetafel-8e063.firebasestorage.app",messagingSenderId:"278533054725",appId:"1:278533054725:web:b08fb88737678c05cc176c"};
+const CK='punktetafel-familie',okCode=c=>/^[A-Za-z0-9]{24,64}$/.test(c||'');
+let code='',state='aus',off=null,invite='';
+try{code=localStorage.getItem(CK)||''}catch(e){}if(!okCode(code))code='';
+const codeIn=t=>{const m=String(t).trim().match(/(?:^|familie=)([A-Za-z0-9]{24,64})$/);return m?m[1]:''};
+const takeHash=()=>{const c=/^#familie=/.test(location.hash)?codeIn(location.hash.slice(1)):'';if(!location.hash)return;history.replaceState(null,'',location.pathname);if(c&&c!==code)invite=c;if(c){view='sync';return true}};
+const script=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
+const famLink=()=>location.origin+location.pathname+'#familie='+code;
+const setState=(t,n)=>{note=n;if(state!==t){state=t;if(view==='sync'&&document.activeElement?.id!=='f-link')render()}foot()};
+async function useCode(c){
+  off?.();off=null;db=null;ready=false;busy=false;dirty.clear();code=c;
+  try{c?localStorage.setItem(CK,c):localStorage.removeItem(CK)}catch(e){}
+  await connect();
+}
 async function connect(){
-  try{db=window.claude?.use?await window.claude.use('db'):null}catch(e){db=null}
-  if(!db){note='Spielstände liegen nur auf diesem Gerät. Speichere ab und zu eine Sicherung.';foot();return}
+  if(!code){setState('aus','Spielstände liegen nur auf diesem Gerät. Unter „Geräte“ kannst du sie abgleichen.');return}
+  const mine=code;setState('sucht','Verbinde mit den anderen Geräten …');
+  try{if(!window.firebase){await script('firebase-app-compat.js');await script('firebase-firestore-compat.js')}else if(!firebase.firestore)await script('firebase-firestore-compat.js');
+    if(!firebase.apps.length)firebase.initializeApp(FB);if(mine!==code)return;
+    const root=firebase.firestore().collection('tafeln').doc(mine).collection('games');
+    db={doc:p=>root.doc(p.split('/')[1]),collection:()=>({onSnapshot:(f,g)=>{off=root.onSnapshot({includeMetadataChanges:true},x=>{if(mine!==code)return;x.metadata.fromCache?setState('offline','Gerade ohne Verbindung. Alles wird hier gespeichert und später abgeglichen.'):setState('an','Mit den anderen Geräten abgeglichen.');f(x)},e=>{if(mine===code){setState('fehler','');g(e)}})}})};
+  }catch(e){db=null;setState('fehler','Online-Speicher nicht erreichbar. Der Stand liegt auf diesem Gerät.');return}
   db.collection('games').onSnapshot(s=>{
     let ch=false;const seen={};
-    s.docs.forEach(d=>{const x=d.data();let g;try{g=JSON.parse(x.json)}catch(e){return}
-      if(!g||!Array.isArray(g.players)||!Array.isArray(g.rounds))return;
+    s.docs.forEach(d=>{const x=d.data();let g;try{g=clean(d.id,JSON.parse(x.json),true)}catch(e){return}
+      if(!g)return;
       seen[d.id]=g.updated;
       if(!games[d.id]||games[d.id].updated<g.updated){g.id=d.id;games[d.id]=g;dirty.delete(d.id);ch=true}});
     if(!s.metadata?.fromCache){ready=true;for(const id in games)if(!(seen[id]>=games[id].updated))dirty.add(id);flush()}
@@ -241,6 +262,7 @@ function home(){
   ${nav('stats','Statistik','','<rect x="3" y="17" width="7" height="12" rx="2" fill="#2268c8"/><rect x="12.500" y="5" width="7" height="24" rx="2" fill="#e8503a"/><rect x="22" y="12" width="7" height="17" rx="2" fill="#2c8550"/>')}
   ${nav('zettel','Zettel','','<rect x="5" y="2" width="22" height="28" rx="3" fill="#fff" stroke="#1d2b2e" stroke-width="2"/><path d="M5 9h22" stroke="#e8503a" stroke-width="3"/><path d="M12 9v20M20 9v20M6 16h20M6 23h20" stroke="#9aa5a3" stroke-width="1.500"/>')}
   ${nav('help','Anleitung','','<path d="M16 7C12 4 7 4 3 5v21c4-1 9-1 13 2 4-3 9-3 13-2V5c-4-1-9-1-13 2z" fill="#ffc53d" stroke="#1d2b2e" stroke-width="1.800" stroke-linejoin="round"/><path d="M16 7v21M7 11c2 0 4 0 5.500 1M7 16c2 0 4 0 5.500 1M25 11c-2 0-4 0-5.500 1M25 16c-2 0-4 0-5.500 1" stroke="#1d2b2e" stroke-width="1.600" fill="none" stroke-linecap="round"/>')}
+  ${nav('sync','Geräte','','<rect x="2" y="5" width="19" height="22" rx="3" fill="#0d7c8c"/><rect x="5" y="8" width="13" height="15" rx="1" fill="#d6eceb"/><rect x="18" y="11" width="12" height="19" rx="3" fill="#e8503a" stroke="#fff7e8" stroke-width="1.500"/><rect x="20.500" y="14" width="7" height="11" rx="1" fill="#fff"/>')}
   ${nav('backup','Sicherung','','<path d="M4 6a3 3 0 0 1 3-3h15l6 6v17a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z" fill="#7a49b3"/><rect x="10" y="3" width="11" height="8" rx="1" fill="#fff"/><rect x="8" y="16" width="16" height="13" rx="1.500" fill="#fff"/><path d="M11 20h10M11 24h7" stroke="#7a49b3" stroke-width="2"/>')}</div>
   ${eveCard()}
   ${l.length?'':'<h2>Wer spielt mit?</h2><p>Noch kein Spiel auf der Tafel. Leg eines an, trag die Namen ein und zähl los.</p>'}
@@ -281,6 +303,18 @@ function evening(){
   <div class="row" style="margin-top:14px">${e.ev.open?'<button data-a="evend">Abend beenden</button>':openEve()?'':'<button data-a="evopen">Abend fortsetzen</button>'}<button class="bad" data-a="evdel">Abend löschen</button></div>
   ${e.ev.open?'<div class="foot"><div><button class="main" data-a="new">Neues Spiel</button></div></div>':''}`;
 }
+/* Geräte verbinden */
+function syncV(){
+  const top=`<div class="top">${back}<h1>Geräte</h1></div>`;
+  if(invite)return top+`<div class="card"><span class="lab">Mit der Familien-Tafel verbinden?</span><p>Spieler und Spiele von diesem Gerät kommen in die gemeinsame Tafel, und du siehst hier alle anderen.${code?' Dieses Gerät verlässt dafür seine bisherige Tafel.':''}</p><p>Verbinde nur, wenn du den Link von jemandem kennst.</p><div class="row" style="margin-top:12px"><button class="main grow" data-a="join">Verbinden</button><button data-a="nojoin">Nein</button></div></div>`;
+  const paste=`<form class="card" id="joinf"><label for="f-link">${code?'Zu einer anderen Tafel wechseln':'Schon eine Familien-Tafel?'}</label><p>Füg hier den Link vom anderen Gerät ein.</p><div class="name" style="margin-top:8px"><input id="f-link" autocomplete="off" placeholder="Familien-Link"><button>Weiter</button></div><p class="err" id="lerr" role="alert"></p></form>`;
+  if(!code)return top+`<div class="sl"><div class="card"><span class="lab">Auf mehreren Geräten zählen</span><p>Alle verbundenen Geräte sehen dieselben Spieler, Spiele und Statistiken. Ein Passwort brauchst du nicht, nur den Familien-Link.</p><p>Schalte es auf <b>einem</b> Gerät ein und öffne den Link dann auf den anderen.</p><button class="main" data-a="syncon" style="width:100%;margin-top:12px">Abgleich einschalten</button></div>${paste}</div>`;
+  const T={an:'Verbunden und abgeglichen',sucht:'Verbinde …',offline:'Gerade ohne Verbindung',fehler:'Online-Speicher nicht erreichbar'}[state]||'';
+  return top+`<div class="sl"><div class="card"><span class="lab" role="status">${T}</span>${state==='an'?'':'<p>Du kannst weiterzählen. Sobald es wieder geht, wird alles abgeglichen.</p>'}<p>So kommt ein weiteres Gerät dazu: QR-Code mit dessen Kamera scannen oder den Link dort öffnen.</p><div class="qr" id="qr"></div>
+  <div class="row">${navigator.share?'<button data-a="lshare">Link teilen</button>':''}<button data-a="lcopy">Link kopieren</button></div><p class="err" id="err" role="status"></p><p><small>Gib den Link nur an Leute weiter, die mitzählen sollen. Wer ihn hat, kann alles sehen und ändern.</small></p></div>
+  <div><div class="card"><span class="lab">Gerät trennen</span><p>Spiele und Spieler bleiben auf diesem Gerät, werden aber nicht mehr abgeglichen.</p><div class="row" style="margin-top:10px"><button class="bad" data-a="syncoff">Dieses Gerät trennen</button></div></div>${paste}</div></div>`;
+}
+async function drawQr(){const e=$('qr');if(!e||e.firstChild)return;try{if(!window.qrcode)await script('qrcode.js');const q=qrcode(0,'M');q.addData(famLink());q.make();if($('qr')===e)e.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(x){}}
 /* Sicherung */
 function backup(){
   const l=list(),n=roster().length;
@@ -292,11 +326,11 @@ function backup(){
 const S=(x,n=40)=>String(x??'').slice(0,n),I=x=>Number.isFinite(+x)?Math.trunc(+x):0,AR=x=>Array.isArray(x)?x:[];
 const ci=x=>{const n=I(x);return n>=0&&n<COL.length?n:0};
 /* nur bekannte Felder mit sauberen Werten übernehmen */
-function clean(id,o){
+function clean(id,o,live){
   if(!/^[\w-]{2,200}$/.test(id)||!o||typeof o!=='object')return null;
   const z={id,updated:I(o.updated),players:[],rounds:[]};
   if(o.pl)return o.pl.n?{...z,deleted:true,pl:{n:S(o.pl.n,20),c:ci(o.pl.c),x:!!o.pl.x}}:null;
-  if(o.ev)return {...z,deleted:true,ev:{t:I(o.ev.t),open:false,x:!!o.ev.x}};
+  if(o.ev)return {...z,deleted:true,ev:{t:I(o.ev.t),open:!!live&&!!o.ev.open,x:!!o.ev.x}};
   const p=AR(o.players).map(x=>S(x,200)),n=p.length;if(n<2||n>12||!Array.isArray(o.rounds))return null;
   const g={...z,players:p,rounds:o.rounds.map(x=>p.map((_,i)=>I(AR(x)[i]))),name:S(o.name),mode:['r','c','t'].includes(o.mode)?o.mode:'r',low:!!o.low,target:I(o.target),tutto:!!o.tutto,fin:!!o.fin,clock:I(o.clock),done:!!o.done,on:!!o.on,deleted:!!o.deleted,created:I(o.created),eve:o.eve?S(o.eve,60):null};
   if(Array.isArray(o.left))g.left=g.rounds.map((_,i)=>{const q=o.left[i];return q&&Array.isArray(q.v)?{w:Math.min(n-1,Math.max(0,I(q.w))),v:q.v.slice(0,12).map(I)}:null});
@@ -419,6 +453,7 @@ function help(){
   ${c('Teams','<p>Wähle beim Start „In Teams“ und tipp auf „Team 1“, um jemanden umzusetzen. Das Team sammelt gemeinsam, bei Tutto wird abwechselnd gewürfelt. In der Statistik zählt jede Person einzeln, der Endstand ist der des Teams.</p>')}
   ${c('Zuguhr','<p>Gibt es bei Tutto. Die Zeit wählst du beim Start. Beim ersten Zug drückst du auf „Start“, danach läuft die Uhr nach jedem Eintrag von selbst neu. Ist die Zeit um, entscheidet ihr, was passiert.</p>')}
   ${c('Spieleabend','<p>Starte den Abend auf der Startseite. Alle neuen Spiele zählen dann dazu, bis du ihn beendest. Für jeden Gegner, der schlechter abschneidet, gibt es einen Punkt.</p>')}
+  ${c('Mehrere Geräte','<p>Unter „Geräte“ schaltest du den Abgleich ein. Die anderen Geräte scannen dann den QR-Code oder öffnen den Link. Zählt ein Spiel immer nur auf einem Gerät gleichzeitig, sonst gilt der letzte Eintrag.</p>')}
   ${c('Sicherung','<p>Speichere ab und zu eine Datei mit allen Spielen. Beim Einlesen kommt nur dazu, was fehlt oder gelöscht wurde.</p>')}
   ${c('Vertippt?','<p>Tipp in der Tabelle „Runden“ auf die falsche Zahl und ändere sie. „Letzten Zug zurück“ löscht den letzten Eintrag ganz.</p>')}
   ${c('Statistik','<p>Tipp am Ende auf „Spiel beenden“, denn nur beendete Spiele zählen. Du kannst nach Spiel und Jahr filtern und zwei Spieler vergleichen.</p>')}
@@ -516,7 +551,7 @@ function game(){
   <p><small id="note">${esc(note)}</small></p></div>
   ${g.done||(end&&g.mode!=='c')?'':`<div class="foot"><div>${g.mode==='t'?`<button class="main" data-a="turn">${esc(mem(g))} ist dran</button>`:g.mode==='r'?`<button class="main" data-a="round">Runde ${g.rounds.length+1} eintragen</button>`:`<button class="main" data-a="undo" ${any?'':'disabled'}>Letzten Schritt zurück</button>`}</div></div>`}`;
 }
-function render(){clkSync();app.innerHTML=view==='new'?form():view==='players'?players():view==='stats'?stats():view==='help'?help():view==='eve'?evening():view==='backup'?backup():view==='zettel'?zettel():view==='game'?game():home();clkDraw()}
+function render(){clkSync();app.innerHTML=view==='new'?form():view==='players'?players():view==='stats'?stats():view==='help'?help():view==='eve'?evening():view==='backup'?backup():view==='sync'?syncV():view==='zettel'?zettel():view==='game'?game():home();clkDraw();if(view==='sync')drawQr()}
 const go=v=>{view=v;pal=-1;render();scrollTo(0,0)};
 
 /* Eingabefeld für eine Runde */
@@ -571,6 +606,11 @@ const act={
   eve:v=>{evId=v;go('eve')},evend:()=>{saveEve(games[evId],{open:false});go('eve')},evopen:()=>{saveEve(games[evId],{open:true});go('eve')},
   evdel:()=>{ask='eve';sheet()},evdelyes:()=>{saveEve(games[evId],{x:true,open:false});close();go('home')},
   backup:()=>go('backup'),
+  sync:()=>go('sync'),nojoin:()=>{invite='';go(code?'sync':'home')},join:()=>{const c=invite;invite='';useCode(c);go('sync')},
+  syncon:()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint32Array(32));useCode([...b].map(x=>A[x%A.length]).join(''));go('sync')},
+  syncoff:()=>{useCode('');go('sync')},
+  lcopy:async()=>{let ok=true;try{await navigator.clipboard.writeText(famLink())}catch(e){ok=false}$('err').textContent=ok?'Link kopiert.':'Kopieren ging nicht. Nimm den QR-Code.'},
+  lshare:()=>{navigator.share({title:'Punktetafel',text:'Unsere gemeinsame Punktetafel',url:famLink()}).catch(()=>{})},
   bsave:async()=>{const say=t=>{const e=$('err');if(e)e.textContent=t},f='Punktetafel-Sicherung-'+new Date().toLocaleDateString('sv')+'.json',data=JSON.stringify({app:'punktetafel',version:1,games});
     try{if(dl)await dl.save({filename:f,data});else if(window.top===window){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=f;a.click()}else return say('Speichern geht in dieser Ansicht nicht. Öffne die Tafel im Browser und versuch es dort.');say('Sicherung gespeichert.')}
     catch(e){say(e?.code==='declined'?'Nicht gespeichert.':'In dieser Ansicht klappt das Speichern nicht. Öffne die Tafel im Browser und versuch es dort.')}},
@@ -638,8 +678,9 @@ const keep=e=>{const n=e.value.trim();
   setPl(n,draft.cols[i]);A[i]=n};
 document.addEventListener('change',e=>{if(e.target.matches('#f-new,[data-p]'))keep(e.target)});
 document.addEventListener('visibilitychange',()=>{const e=document.activeElement;if(document.hidden&&e?.matches('#f-new,[data-p]'))keep(e)});
-document.addEventListener('submit',e=>{e.preventDefault();const n=$('f-new').value.trim();if(!n)return;setPl(n,colOf(n)??free(roster().map(p=>p.c)));render();$('f-new').focus()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='joinf'){const c=codeIn($('f-link').value);if(!c)return $('lerr').textContent='Das ist kein Familien-Link.';if(c===code)return $('lerr').textContent='Mit dieser Tafel bist du schon verbunden.';invite=c;return go('sync')}const n=$('f-new').value.trim();if(!n)return;setPl(n,colOf(n)??free(roster().map(p=>p.c)));render();$('f-new').focus()});
 document.addEventListener('keydown',e=>{if(!ent)return;const k=e.key==='Backspace'?'del':e.key==='-'?'±':/^\d$/.test(e.key)?e.key:'';if(k){e.preventDefault();act.key(k)}});
+takeHash();addEventListener('hashchange',()=>{if(takeHash())render()});
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({evId,ret,hTab,view,cur,draft,ent,zet,tab,nw:$('f-new')?.value}));
 const boot=s=>{if(s?.view){view=s.view;cur=s.cur;draft=fresh(s.draft||{});if(s.zet)zet={...zet,...s.zet};tab=s.tab||'';ret=s.ret||'home';evId=s.evId||null;hTab=s.hTab||'';ent=s.ent||null}render();if(s?.nw&&$('f-new'))$('f-new').value=s.nw;if(ent&&games[cur])sheet();connect();try{window.claude?.use?.('downloads').then(d=>{dl=d},()=>{})}catch(e){}};
